@@ -1,0 +1,69 @@
+# Frozen protocol: zero-shot transfer from S&I to Chen (2022)
+
+Frozen: 2026-10-28, BEFORE any Chen audio was transcribed by the main ASR or scored by the model.
+Everything below is an analysis choice made without seeing a Chen result. Changes after this commit are deviations and
+must be logged at the bottom with date and reason. The model, mapping and metrics are not to be tuned on Chen.
+
+## 1. Test data
+- Chen (2022) EdUHK English Speech Corpus, **learner recordings only** (48 sets in the corpus). The 30 official IELTS
+  videos are excluded from the main result.
+- The learner/video split of the 15 recordings in the current handoff is INFERRED (set id <= 48 = learner; 15 recordings
+  with set id >= 50, bands 7.0-8.0, are presumed videos and kept in `data/chen_manifest_excluded.csv` for a possible
+  labelled side analysis). The teammate's learner/video ID list and the 18 missing learner recordings will replace this
+  inference. That is a data fact, not an analysis choice: the rule "learners only" is what is frozen.
+- Chen is test-only: never used for training, calibration, model selection or choosing among the options below.
+- Label: IELTS Speaking band 5.0-6.5 for the learner subset in the current handoff. Provenance (the speakers' own test
+  result vs a rater) is unconfirmed (Dr Chen asked, no reply). Treat as a limitation in the paper.
+
+## 2. Unit of analysis
+- Each Chen recording is ONE IELTS part (1, 2 or 3) of ONE set; in the handoff every `speaker_id` (= set id) occurs once.
+- Primary unit: the recording, scored as a single response.
+- If a speaker turns out to have several recordings, the speaker score = mean of that speaker's raw per-recording
+  predictions, reported as a secondary analysis. With one recording per speaker this is a no-op.
+- The S&I comparator is therefore PART-LEVEL (one response, no 4-part averaging), not the overall score.
+
+## 3. ASR
+- Main run: faster-whisper `small` (OpenAI Whisper small weights), beam 5, `condition_on_previous_text=False`,
+  language en. This matches the S&I transcripts the model was trained on: the shipped baseline decode used OpenAI
+  Whisper small, beam 5, `--suppress_blank`, `--dontconditionprevious` (`data/si_asr.jsonl`, README line 57).
+  Note: CLAUDE.md said "Whisper large-v3"; that was wrong for S&I training.
+- Robustness check only: mlx-whisper 0.4.3, `whisper-large-v3-turbo`, temperature 0 (the handoff's transcripts,
+  `data/asr_chen_turbo.csv`). Also optionally manual transcripts if provided. Neither replaces the main run.
+- Known mismatch: Chen recordings are 160-440 s long, S&I audio is decoded as short per-question files.
+
+## 4. Model and prediction
+- Qwen2.5-3B-Instruct + QLoRA adapter trained on the full S&I train set (11,858 part responses, 2 epochs,
+  best-dev checkpoint, dev loss 0.1562). Adapter: Kaggle notebook `si-research` Version 2 output (`qwen3b/adapter`).
+  Private; not released.
+- Prediction: probability-weighted expectation over the half-point grid 2.0-5.5 (`predict.py`), transcript truncated at
+  900 tokens (~650 words). Truncation is applied as-is; the number of affected recordings is reported.
+- **Raw predictions only. No calibration for Chen** (the S&I calibrations are per S&I part P1/P3/P4/P5 and have no
+  counterpart in IELTS parts 1-3). No calibrated variant is reported.
+
+## 5. S&I -> IELTS mapping (frozen in `scripts/common.py`)
+- Main (C): CES = 20*s + 85 (each S&I half-grade owns a 10-point Cambridge English Scale interval, mapped to its
+  midpoint), then CES -> IELTS piecewise linear through the Cambridge anchors 5.0=154, 5.5=162, 6.0=169, 6.5=176,
+  7.0=185, 7.5=191 (Cambridge Assessment English, "Comparing scores to IELTS: B2 First and C1 Advanced", 2019; anchors
+  verified against the PDF 2026-10-28). Below 5.0 / above 7.5 the table has no rows: linear extrapolation with the
+  end-segment slope.
+- Sensitivity rows reported alongside: A = +80 (integer score = start of CEFR level), B = +90 (middle of level).
+- Cambridge caveat to state in the paper: broad comparability only; the table is for overall B2 First / C1 Advanced
+  scores, not speaking alone. CEFR lower bounds on the CES: B2 = 160 and C1 = 180 stated in that document.
+
+## 6. Metrics
+- PRIMARY: Spearman rank correlation between raw predictions and the IELTS band (no mapping needed).
+- Secondary: Pearson, RMSE, bias, % within +-0.5 and +-1.0 band (mapped with C; A/B as sensitivity), bootstrap 95% CIs
+  (2000 resamples), error by human band, scatter / ceiling plot (`scripts/evaluate.py`).
+- In-domain comparator: S&I eval, part level, raw, n = 1200: Spearman 0.706 [0.674, 0.735], Pearson 0.720,
+  RMSE 0.504, bias -0.015, within +-0.5 = 87.2% (S&I scale; `results/kaggle/si_eval_part_raw_metrics.json`).
+  Overall-level S&I eval (calibrated, 4 parts averaged; Spearman 0.793) is NOT the comparator.
+- Limitations stated up front: small n (about 30-48 recordings), narrow band range (5.0-6.5, which attenuates
+  correlations), single-part responses, unconfirmed label provenance.
+
+## 7. Operationalisation (section required in the paper)
+- S&I: per-part holistic CEFR-like grades (A2-C1+), one certified grader per part, scale 2.0-5.5 in 0.5 steps, criteria
+  modelled on Linguaskill Speaking; overall = mean of four parts.
+- Chen: IELTS Speaking band 5.0-6.5 for learners, one band per recording, provenance unconfirmed.
+
+## Deviation log
+(none)
