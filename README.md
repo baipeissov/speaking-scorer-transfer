@@ -1,30 +1,33 @@
 # ielts-transfer
 
-Does a speaking scorer trained on Speak & Improve 2025 transfer to IELTS-style speech (Chen, 2022)?
+Does a speaking scorer trained on Speak & Improve Corpus 2025 (S&I) transfer zero-shot to IELTS-style speech (Chen, 2022)?
 
-## Run order
+The Chen analysis is fixed in `PROTOCOL_chen_frozen.md` (commit "frozen before Chen"). Changes after that commit are logged there as deviations.
 
-| Step | Command | Where | Time |
-|---|---|---|---|
-| 0 | Register for S&I: researchdatasets.cambridge.org/datasets/speak-and-improve-corpus-2025 | browser | wait for approval |
-| 1 | Download the 48 learner recordings + fill `data/chen/metadata.csv` (see `prepare_chen.py`) | laptop | ~2 h |
-| 2 | `python scripts/prepare_chen.py` | laptop | 1 min |
-| 3 | `python scripts/prepare_si.py --root <SI> --inspect`, then build the manifest | Colab/Kaggle | 10 min |
-| 4 | `python scripts/asr.py` on both manifests | GPU | 2-4 h (resumable) |
-| 5 | `python scripts/train_qwen.py` | GPU | 3-6 h |
-| 6 | `python scripts/predict.py` on S&I eval, Chen (ASR), Chen (manual) | GPU | ~1 h |
-| 7 | `python scripts/evaluate.py` on each prediction file | anywhere | 1 min |
+## Pipeline
 
-Run scripts from the `scripts/` folder (or add it to `PYTHONPATH`).
+| Step | Command | Where |
+|---|---|---|
+| 1 | `python scripts/prepare_si.py --root <SI> --inspect`, then build the manifest (`data/si_manifest.csv`, `si_files.csv`, `si_asr.jsonl`) | local |
+| 2 | `python scripts/asr_to_parts.py --asr data/si_asr.jsonl --files data/si_files.csv --out data/asr_si_parts.csv` (shipped Whisper-small transcripts, joined to part-level responses) | local |
+| 3 | `python scripts/train_qwen.py --manifest ... --asr data/asr_si_parts.csv --out qwen3b --epochs 2` | GPU (Kaggle T4 x2, ~4 h) |
+| 4 | `python scripts/predict.py --split dev|eval ... --overall` on S&I, then `python scripts/kaggle_post.py` (calibration fitted on dev, applied to eval, evaluation) | GPU + local |
+| 5 | Chen: `python scripts/convert_chen_handoff.py` -> `data/chen_manifest.csv` | local |
+| 6 | Chen ASR: faster-whisper `small`, beam 5, `condition_on_previous_text=False`, on the Mac (CPU) -> `data/asr_chen_small.csv` | local |
+| 7 | Upload only `chen_manifest.csv` + `asr_chen_small.csv` to the private Kaggle dataset; `python scripts/predict.py --split test --asr asr_chen_small.csv --adapter <adapter> ...` -> `pred_chen.csv` (raw predictions) | GPU |
+| 8 | `python scripts/evaluate.py --pred pred_chen.csv --name chen` | local |
+
+Run scripts from the project root with the project venv (`.venv/bin/python scripts/...`); `predict.py` imports `build_prompt` from `train_qwen.py`, so keep both in one folder on Kaggle. A local MLX baseline (5k-subset LoRA) is in `predict_mlx.py` / `mlx_prepare.py` / `overnight.sh`.
 
 ## Rules this code follows
-- The CEFR->IELTS map in `common.py` is fixed before any test result is seen. If the S&I README uses a different score scale, fix the anchors in step 3, before step 6.
-- Chen is test-only. It is never used for training or model selection.
-- The 30 official IELTS videos in the Chen corpus are excluded.
+- The S&I -> IELTS map in `scripts/common.py` is frozen: S&I -> Cambridge English Scale `CES = 20*s + 85`, then piecewise linear through the Cambridge anchors (IELTS 5.0=154 ... 7.5=191), linear extrapolation outside. Sensitivity rows A (+80) and B (+90) are reported with it. Source: Cambridge Assessment English, "Comparing scores to IELTS: B2 First and C1 Advanced" (2019): overall scores only, broad comparability only, no rows below 5.0. Spearman on raw predictions is therefore the primary metric.
+- Chen is test-only. It is never used for training, calibration or model selection. Chen predictions are raw: no calibration.
+- Only the 48 learner recordings of the Chen corpus are used; the 30 official IELTS videos are excluded.
+- The S&I-side models are trained and evaluated on ASR transcripts (the shipped Whisper-small output); Chen's main ASR run uses Whisper small as well.
 
 ## S&I licence (read before publishing)
 - Non-commercial research only. Do not use the data or trained models in any paid product.
-- No sharing of the corpus or any part of it, including transcripts and per-utterance outputs, on GitHub or Hugging Face.
-- Releasing trained models or derived data needs prior approval from CUP&A.
-- Cite both papers and email researchdatasets@cambridge.org when the paper is out.
-- LLMs must run locally (as here) or through APIs with no data retention.
+- No sharing of the corpus or any part of it, including transcripts and per-utterance outputs, on GitHub or Hugging Face. This repo's `.gitignore` is an allowlist (code and protocol only); keep it that way.
+- Releasing trained models or derived data needs prior approval from CUP&A. No adapters are released.
+- Cite both papers (doi 10.17863/CAM.114333 and 10.21437/SLaTE.2025-34) and email researchdatasets@cambridge.org when the paper is out.
+- LLMs must run locally or through APIs with no data retention; private Kaggle notebooks were used with Dr Knill's OK and are disclosed in the paper.
