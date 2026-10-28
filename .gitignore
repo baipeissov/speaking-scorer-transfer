@@ -9,3 +9,9 @@
 /scripts/__pycache__/
 __pycache__/
 *.pyc
+# paper source only (no PDF builds, no backups)
+!/paper/
+/paper/*
+!/paper/main.tex
+!/paper/references.bib
+!/paper/chen_scatter.pdf
