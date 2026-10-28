@@ -74,3 +74,7 @@ must be logged at the bottom with date and reason. The model, mapping and metric
   sec. 1 and 6 are superseded. Rule "learners only", model, ASR, raw predictions, mapping and metrics are unchanged.
   Bands 7.5-8.0 lie beyond the S&I ceiling (about IELTS 7.0 under mapping C): expect under-scoring at the top.
   Mapped metrics extrapolate further above 7.5; Spearman stays primary.
+- 2026-10-28 (after the main run): the turbo robustness check (sec. 3) was NOT run. Reason: 17 of 45 turbo transcripts
+  contain decoding loops (one 4-gram repeated >= 15 times) and 6 exceed 900 tokens, so it would not be a clean ASR
+  comparison. Not a result-driven choice. Main result unchanged: raw predictions on faster-whisper small
+  transcripts, Spearman 0.799 [0.618, 0.908], n = 45 (`results/kaggle/chen_metrics.json`).
