@@ -78,3 +78,7 @@ must be logged at the bottom with date and reason. The model, mapping and metric
   contain decoding loops (one 4-gram repeated >= 15 times) and 6 exceed 900 tokens, so it would not be a clean ASR
   comparison. Not a result-driven choice. Main result unchanged: raw predictions on faster-whisper small
   transcripts, Spearman 0.799 [0.618, 0.908], n = 45 (`results/kaggle/chen_metrics.json`).
+- 2026-10-28 (after scoring, exploratory): Spearman by band subset on the raw Chen predictions, reported post hoc and
+  descriptively as a check on the learner/sample split: bands 5.0-6.5 (n=30) 0.738; 7.0-8.0 (n=15) 0.776; all 0.799.
+  Not used for any decision. Paper text corrected: the freeze preceded scoring (the turbo handoff transcripts and the
+  30 -> 45 test-set update are disclosed).
