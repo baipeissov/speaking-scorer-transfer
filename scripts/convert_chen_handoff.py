@@ -6,9 +6,9 @@ Writes data/chen_manifest.csv (MANIFEST_COLS + speaker_id, ielts_part; split=tes
 data/asr_chen_turbo.csv (id, transcript_asr, duration_s; handoff ASR = whisper-large-v3-turbo),
 data/chen_manifest_excluded.csv (rows kept out and why).
 
-Learner vs IELTS-video split is an INFERENCE until confirmed on the corpus site: the corpus has
-78 sets (48 learner + 30 official IELTS videos) and the handoff's missing.csv says ids 75/76/78
-are video-only, so sets 49-78 are treated as videos and excluded (--max-learner-id).
+Learner vs official-IELTS-sample split comes from the teammate's data/chen/chen_set_classification.csv
+(category == "learner": 48 sets, ids 1-78 non-contiguous, bands 5.0-9.0). The earlier "set id <= 48" rule was wrong.
+All 45 recordings in the handoff are learners; 75_p1, 76_p2, 78_p3 (IELTS 9) are undelivered (VBLC player).
 Chen only: S&I data is not touched here.
 """
 import argparse
@@ -24,7 +24,9 @@ COLS = ["id", "corpus", "split", "audio_path", "score", "scale", "transcript_man
 def main(a):
     m = pd.read_csv(os.path.join(a.root, "manifest.csv"), dtype={"rec_id": str})
     m["set_id"] = m["rec_id"].str.extract(r"^(\d+)_p\d$")[0].astype(int)
-    m["learner"] = m["set_id"] <= a.max_learner_id
+    cls = pd.read_csv(os.path.join(a.root, "chen_set_classification.csv"), dtype={"rec_id": str})
+    learner_ids = set(cls.loc[cls["category"] == "learner", "rec_id"])
+    m["learner"] = m["rec_id"].isin(learner_ids)
 
     texts = {}
     for rid in m["rec_id"]:
@@ -43,12 +45,12 @@ def main(a):
     asr.to_csv(a.out_asr, index=False)
 
     ex = m[~m["learner"]][["rec_id", "ielts_band", "ielts_part", "duration_s"]].copy()
-    ex["reason"] = f"set id > {a.max_learner_id}: presumed official IELTS video (UNCONFIRMED)"
+    ex["reason"] = "not a learner in chen_set_classification.csv"
     ex.to_csv(a.out_excluded, index=False)
 
     words = asr["transcript_asr"].str.split().str.len()
-    print(f"handoff rows: {len(m)}  kept (set id <= {a.max_learner_id}): {len(keep)}  excluded: {len(ex)}")
-    present = set(m["set_id"]); print("learner set ids absent from handoff:", sorted(set(range(1, a.max_learner_id + 1)) - present))
+    print(f"handoff rows: {len(m)}  kept (learners): {len(keep)}  excluded: {len(ex)}")
+    print("learners in classification but not delivered:", sorted(learner_ids - set(m["rec_id"])))
     print("\nband counts (kept):\n" + out["score"].value_counts().sort_index().to_string())
     print("\nband x ielts_part (kept):\n" + pd.crosstab(out["score"], out["ielts_part"]).to_string())
     print("\nband counts (excluded):\n" + ex["ielts_band"].value_counts().sort_index().to_string())
@@ -63,7 +65,6 @@ def main(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="data/chen")
-    ap.add_argument("--max-learner-id", type=int, default=48)
     ap.add_argument("--out-manifest", default="data/chen_manifest.csv")
     ap.add_argument("--out-asr", default="data/asr_chen_turbo.csv")
     ap.add_argument("--out-excluded", default="data/chen_manifest_excluded.csv")

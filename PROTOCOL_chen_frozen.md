@@ -12,7 +12,7 @@ must be logged at the bottom with date and reason. The model, mapping and metric
   labelled side analysis). The teammate's learner/video ID list and the 18 missing learner recordings will replace this
   inference. That is a data fact, not an analysis choice: the rule "learners only" is what is frozen.
 - Chen is test-only: never used for training, calibration, model selection or choosing among the options below.
-- Label: IELTS Speaking band 5.0-6.5 for the learner subset in the current handoff. Provenance (the speakers' own test
+- Label: IELTS Speaking band (originally believed 5.0-6.5; actually 5.0-8.0, see deviation log). Provenance (the speakers' own test
   result vs a rater) is unconfirmed (Dr Chen asked, no reply). Treat as a limitation in the paper.
 
 ## 2. Unit of analysis
@@ -57,13 +57,20 @@ must be logged at the bottom with date and reason. The model, mapping and metric
 - In-domain comparator: S&I eval, part level, raw, n = 1200: Spearman 0.706 [0.674, 0.735], Pearson 0.720,
   RMSE 0.504, bias -0.015, within +-0.5 = 87.2% (S&I scale; `results/kaggle/si_eval_part_raw_metrics.json`).
   Overall-level S&I eval (calibrated, 4 parts averaged; Spearman 0.793) is NOT the comparator.
-- Limitations stated up front: small n (about 30-48 recordings), narrow band range (5.0-6.5, which attenuates
-  correlations), single-part responses, unconfirmed label provenance.
+- Limitations stated up front: small n (45 recordings), single-part responses, unconfirmed label provenance.
 
 ## 7. Operationalisation (section required in the paper)
 - S&I: per-part holistic CEFR-like grades (A2-C1+), one certified grader per part, scale 2.0-5.5 in 0.5 steps, criteria
   modelled on Linguaskill Speaking; overall = mean of four parts.
-- Chen: IELTS Speaking band 5.0-6.5 for learners, one band per recording, provenance unconfirmed.
+- Chen: IELTS Speaking band 5.0-8.0 for learners, one band per recording, provenance unconfirmed.
 
 ## Deviation log
-(none)
+- 2026-10-28 (before any Chen ASR with the main model or any scoring): DATA UPDATE, not an analysis change.
+  The teammate's `chen_set_classification.csv` gives the learner/official-sample split. It replaces the inference in
+  sec. 1 (set id <= 48 = learner), which was wrong: learners are 48 sets with ids 1-78 and bands 5.0-9.0; the 30 official
+  samples (YouTube/Bilibili/chinaielts.org) were never downloaded. All 45 delivered recordings are learners (EdUHK MP3
+  clips); 3 learners (75_p1, 76_p2, 78_p3, IELTS 9) are undelivered (VBLC player). Test set is therefore n = 45 learners,
+  bands 5.0-8.0 (5.0 n=9, 5.5 n=12, 6.0 n=3, 6.5 n=6, 7.0 n=6, 7.5 n=3, 8.0 n=6), 3.3 h. The "5.0-6.5" statements in
+  sec. 1 and 6 are superseded. Rule "learners only", model, ASR, raw predictions, mapping and metrics are unchanged.
+  Bands 7.5-8.0 lie beyond the S&I ceiling (about IELTS 7.0 under mapping C): expect under-scoring at the top.
+  Mapped metrics extrapolate further above 7.5; Spearman stays primary.
