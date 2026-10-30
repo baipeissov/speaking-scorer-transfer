@@ -2,6 +2,7 @@
 
     python scripts/evaluate.py --pred results/pred_si_eval.csv --name si_eval
     python scripts/evaluate.py --pred results/pred_chen.csv --name chen
+    python scripts/evaluate.py --pred results/pred_chen.csv --name chen_mapA --mapping A
 
 In-domain (scale=si): metrics on the S&I scale.
 Out-of-domain (scale=ielts): Spearman is the PRIMARY metric (needs no
@@ -16,6 +17,9 @@ import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 
 from common import SENSITIVITY_OFFSETS, round_to_half, si_to_ielts
+
+
+MAPPINGS = {"C": "C_main", "A": "A_level_start", "B": "B_level_middle"}
 
 
 def metrics(y, p):
@@ -50,10 +54,11 @@ def main(a):
     scale = df["scale"].iloc[0]
     y = df["score"].to_numpy(float)
     p_raw = df["pred_si"].to_numpy(float)
-    p = si_to_ielts(p_raw) if scale == "ielts" else p_raw
+    offset = SENSITIVITY_OFFSETS[MAPPINGS[a.mapping]]
+    p = si_to_ielts(p_raw, offset=offset) if scale == "ielts" else p_raw
     unit = "IELTS band" if scale == "ielts" else "S&I scale"
 
-    res = {"name": a.name, "unit": unit, "point": metrics(y, p), "ci95": bootstrap(y, p)}
+    res = {"name": a.name, "unit": unit, "mapping": a.mapping, "point": metrics(y, p), "ci95": bootstrap(y, p)}
     if scale == "ielts":  # primary: rank agreement on raw model output, no mapping
         res["spearman_unmapped"] = float(spearmanr(y, p_raw).correlation)
         # mapping sensitivity (A = level start, C = main, B = level middle); Spearman is unaffected
@@ -90,4 +95,6 @@ if __name__ == "__main__":
     ap.add_argument("--pred", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--outdir", default="results")
+    ap.add_argument("--mapping", choices=list(MAPPINGS), default="C",
+                    help="S&I->IELTS offset for the main mapped metrics: C pre-specified (default), A corrected (see protocol)")
     main(ap.parse_args())
