@@ -82,3 +82,16 @@ must be logged at the bottom with date and reason. The model, mapping and metric
   descriptively as a check on the learner/sample split: bands 5.0-6.5 (n=30) 0.738; 7.0-8.0 (n=15) 0.776; all 0.799.
   Not used for any decision. Paper text corrected: the freeze preceded scoring (the turbo handoff transcripts and the
   30 -> 45 test-set update are disclosed).
+- 2026-10-29 (after scoring; DEVIATION, reason = external clarification, not result-driven): MAPPING A REPORTED AS THE
+  CORRECTED MAPPING. Dr Knill (S&I corpus lead), commenting on the draft (p. 3), clarified the S&I scale: a score of e.g. 4
+  covers 4 <= x < 4.5, i.e. an integer marks the START of a level (our mapping A, CES = 20*s + 80). Mapping C (level/half-grade
+  midpoint, CES = 20*s + 85) was pre-specified and frozen on 2026-10-28 when the papers did not say which convention applies.
+  From now on the paper reports A as the corrected mapping and keeps C, as pre-specified, for transparency (B stays as the
+  other sensitivity row). Nothing else changes: same predictions, same CES -> IELTS table, same metrics; Spearman (primary)
+  is unaffected by the mapping. Raw predictions, n = 45. Mapped metrics, A (corrected): RMSE 0.78, bias +0.09, within +-0.5
+  56%, within +-1 96% (`results/kaggle/chen_mapA_metrics.json`, `evaluate.py --mapping A`); C (pre-specified): RMSE 0.88,
+  bias +0.42, 49%, 82%. A gives smaller errors, but the switch follows the clarification and was not chosen for that reason.
+- 2026-10-29 (after scoring; exploratory, additions requested by Dr Knill's review): (i) per-part results and response-length
+  correlations for S&I (P1/P3/P4/P5) and Chen (IELTS parts 1/2/3), `scripts/per_part.py`; (ii) the S&I baseline BERT graders
+  (`sandi2025-challenge-sla-models`, raw outputs, no calibration) run on the same Chen small-ASR transcripts and on S&I eval as
+  a contrast, `scripts/predict_bert.py`. Both are descriptive and post hoc; the primary Chen result is unchanged.
