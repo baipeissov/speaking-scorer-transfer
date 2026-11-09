@@ -49,3 +49,7 @@ may include examiner speech and pauses between turns.
   (2) The audio head was retrained after Chen scoring, when S&I dev had grown from 876 to 883 extracted responses (the extraction chain kept running);
   Chen predictions use the head trained with 876 dev responses (S&I eval numbers use the 883 version; difference in dev Spearman 0.718 vs 0.719).
   (3) Extraction chain stopped after eval (train stays at 3000, as frozen). (4) Fusion for S&I eval reads the 1200 eval responses.
+- 2026-11-09 (post hoc, descriptive, added after Chen results were seen): unfitted De Jong-style composite (`scripts/dejong_composite.py`, after
+  Uehara 2026 arXiv 2608.26137: pause ratio -, mean length of run +, speech rate +, long-pause rate -; z-scored on S&I dev, no fitting).
+  Result: Chen Spearman 0.592 [0.349, 0.763] (in-sample z: 0.643), worse than Qwen (CI of the difference excludes 0 for the dev-z version);
+  S&I eval 0.486. It does NOT replace the pre-declared headline (variant `all`). The fitted fluency stack (0.743) is better than the unfitted composite here.
