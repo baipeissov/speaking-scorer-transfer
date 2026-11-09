@@ -37,6 +37,7 @@ for t in ["accuracy", "fluency", "prosodic", "total"]:
     for seed in range(3):
         m, b = train_head(Xtr, tr[t].to_numpy("float32"), Xdv, dv[t].to_numpy("float32"), seed=seed, hidden=256, lr=3e-4, dropout=0.2)
         ms.append(m); dvr.append(b)
+    torch.save([m.state_dict() for m in ms], f"results/audio/so762_head_{t}.pt")
     p = np.mean([predict(m, Xte) for m in ms], 0); y = te[t].to_numpy()
     res[t] = {"dev_spearman": float(np.mean(dvr)), "test_spearman": float(spearmanr(y, p).correlation), "test_pearson": float(pearsonr(y, p)[0])}
     for s, (ids, X, sc) in si.items():

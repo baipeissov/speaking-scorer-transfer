@@ -4,6 +4,7 @@
 !/.gitignore
 !/PROTOCOL_chen_frozen.md
 !/PROTOCOL_audio_frozen.md
+!/PROTOCOL_multicorpus_frozen.md
 !/tests/
 !/tests/*.py
 !/README.md
