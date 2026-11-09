@@ -45,4 +45,7 @@ ASR separates from the candidate; this was not checked (the agent does not liste
 may include examiner speech and pauses between turns.
 
 ## Deviation log
-(empty at freeze)
+- 2026-11-09 (post-freeze, not result-driven): (1) zero-shot LLM baseline (3B local) run on Chen after the freeze: Spearman about 0, reported as a weak baseline only.
+  (2) The audio head was retrained after Chen scoring, when S&I dev had grown from 876 to 883 extracted responses (the extraction chain kept running);
+  Chen predictions use the head trained with 876 dev responses (S&I eval numbers use the 883 version; difference in dev Spearman 0.718 vs 0.719).
+  (3) Extraction chain stopped after eval (train stays at 3000, as frozen). (4) Fusion for S&I eval reads the 1200 eval responses.
