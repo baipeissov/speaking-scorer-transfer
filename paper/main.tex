@@ -9,7 +9,7 @@
 \usepackage{doi}
 \title{Does a Speaking Scorer Trained on Speak \& Improve Transfer to IELTS-Style Learner Speech?}
 \author{Alemger Baipeissov \\ Nazarbayev Intellectual School, Almaty, Kazakhstan \\ \texttt{loossj44@gmail.com}}
-\date{Draft, 29 October 2026}
+\date{Draft, 9 November 2026}
 \begin{document}
 \maketitle
 
@@ -20,9 +20,13 @@ from the Speak \& Improve Corpus 2025 (S\&I) and apply it, with no adaptation, t
 Chen (2022) English Speech Corpus, which carry IELTS Speaking bands from 5.0 to 8.0. The ranking transfers well:
 Spearman's $\rho$ is 0.80 (95\% CI 0.62--0.91, $n=45$), compared with 0.71 for single S\&I part responses in domain.
 Absolute agreement does not transfer cleanly. Predictions are compressed towards the middle of the scale, so weaker
-learners are over-scored by about one band and the top band is under-scored by about 0.8, and the size of the offset
+learners are over-scored by about 0.7--0.8 band and the top band is under-scored by about 1.1, and the size of the offset
 depends on how the S\&I scale is aligned with IELTS. The test set is small and the IELTS labels have unconfirmed provenance,
 so we treat the results as an initial estimate.
+To see why the ranking transfers, we compare it with a BERT baseline grader, split results by part and response length,
+and add audio-based and pause-based scores. The BERT baseline transfers much worse ($\rho=0.46$) and mostly tracks length.
+A frozen WavLM audio model helps in domain, where text plus audio beats text alone, but alone it does not transfer to IELTS
+($\rho=0.50$); pause and fluency features do ($\rho=0.74$). No combination is distinguishable from the text scorer on 45 recordings.
 \end{abstract}
 
 \section{Introduction}
@@ -90,13 +94,15 @@ operational exam results. The Chen label is an IELTS Speaking band attached to o
 confirm. The two quantities are related but not the same construct, and neither is a gold standard.
 
 \paragraph{Scale mapping.}
-To compare predictions with IELTS bands we first place S\&I scores on the Cambridge English Scale as $\mathrm{CES}=20s+85$
-(each half-grade owns a 10-point interval, mapped to its midpoint) and then map CES to IELTS by linear interpolation through
+To compare predictions with IELTS bands we first place S\&I scores on the Cambridge English Scale as $\mathrm{CES}=20s+80$
+(an integer score marks the start of a level, so a score of 4 covers $4\le x<4.5$, as clarified by the S\&I corpus team after our first
+draft) and then map CES to IELTS by linear interpolation through
 the published Cambridge correspondence \cite{cambridge_ielts_2019}: IELTS 5.0 = 154, 5.5 = 162, 6.0 = 169, 6.5 = 176,
 7.0 = 185, 7.5 = 191, extrapolated linearly outside 5.0--7.5. That table is for overall B2 First and C1 Advanced scores,
-not speaking alone, and Cambridge claims only broad comparability. The corpus papers do not say whether an integer S\&I score
-marks the start or the middle of a level, so we report two alternatives: integer score = start of level ($+80$) and middle
-of level ($+90$). Mapped metrics are therefore secondary; Spearman, which needs no mapping, is primary.
+not speaking alone, and Cambridge claims only broad comparability. The corpus papers do not state this alignment. Before scoring Chen we had pre-specified the
+midpoint alignment ($\mathrm{CES}=20s+85$); after the clarification we use $+80$ as the main mapping and keep the pre-specified $+85$ and
+a middle-of-level $+90$ as sensitivity rows (the change is a correction from the corpus authors, not a result-driven choice; it is
+logged in the protocol). Mapped metrics are secondary; Spearman, which needs no mapping, is primary.
 
 \section{Method}
 \paragraph{ASR.}
@@ -141,49 +147,115 @@ with bands 7.0--8.0 it is 0.776; we report these post hoc and descriptively. Pea
 
 \begin{table}[t]
 \centering\small
-\caption{Chen, raw predictions, mapped to IELTS bands under three scale alignments. Spearman is 0.799 under all three. $n=45$.}
+\caption{Chen, raw predictions, mapped to IELTS bands under three scale alignments (A is the main mapping). Spearman is 0.799 under all three. $n=45$.}
 \begin{tabular}{lcccc}
 \toprule
 Mapping & Bias & RMSE & Within $\pm0.5$ & Within $\pm1.0$ \\
 \midrule
-A: integer = start of level ($+80$) & $+0.09$ & 0.78 & 55.6\% & 95.6\% \\
-C: main ($+85$) & $+0.42$ & 0.88 & 48.9\% & 82.2\% \\
+A: main, integer = start of level ($+80$) & $+0.09$ & 0.78 & 55.6\% & 95.6\% \\
+C: pre-specified midpoint ($+85$) & $+0.42$ & 0.88 & 48.9\% & 82.2\% \\
 B: integer = middle of level ($+90$) & $+0.77$ & 1.08 & 37.8\% & 66.7\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Absolute agreement and error by band.}
-With the main mapping the mean error is $+0.42$ band (RMSE 0.88; 48.9\% within $\pm0.5$, 82.2\% within $\pm1.0$). The sign
-and size of the bias change with the alignment (Table~1), so absolute accuracy is not a robust finding here. The error by
-band is more informative (Table~2, Figure~1). Mean predictions cover only about 6.1--7.2 for labels from 5.0 to 8.0: the lowest
-bands are over-scored by about one band (5.0: $+1.12$; 5.5: $+1.04$) and the highest band is under-scored (8.0: $-0.77$).
+With the main mapping the mean error is $+0.09$ band (RMSE 0.78; 55.6\% within $\pm0.5$, 95.6\% within $\pm1.0$). The sign
+and size of the bias change with the alignment (Table~1: $+0.42$ with the pre-specified $+85$, $+0.77$ with $+90$), so absolute accuracy is
+not a robust finding here, and the small mean bias hides errors of opposite sign at the two ends of the scale. The error by
+band is more informative (Table~2, Figure~1). Mean predictions cover only about 5.8--6.9 for labels from 5.0 to 8.0: the lowest
+bands are over-scored by about 0.7--0.8 band (5.0: $+0.77$; 5.5: $+0.71$) and the highest band is under-scored (8.0: $-1.13$).
 The same compression appears in domain, where S\&I scores of 5.0 and above are under-scored by 0.6--0.8 and scores below
 3.0 are over-scored by 0.4--1.0, so it is a property of the scorer and not specific to IELTS. The under-scoring at 7.5--8.0
 also fits the fact that S\&I ends at C1+.
 
 \begin{table}[t]
 \centering\small
-\caption{Chen error by IELTS band (main mapping).}
+\caption{Chen error by IELTS band (main mapping, A).}
 \begin{tabular}{rrrr}
 \toprule
 Band & $n$ & Mean prediction & Bias \\
 \midrule
-5.0 & 9 & 6.12 & $+1.12$ \\
-5.5 & 12 & 6.54 & $+1.04$ \\
-6.0 & 3 & 6.53 & $+0.53$ \\
-6.5 & 6 & 6.96 & $+0.46$ \\
-7.0 & 6 & 6.63 & $-0.37$ \\
-7.5 & 3 & 7.14 & $-0.36$ \\
-8.0 & 6 & 7.23 & $-0.77$ \\
+5.0 & 9 & 5.77 & $+0.77$ \\
+5.5 & 12 & 6.21 & $+0.71$ \\
+6.0 & 3 & 6.20 & $+0.20$ \\
+6.5 & 6 & 6.66 & $+0.16$ \\
+7.0 & 6 & 6.32 & $-0.68$ \\
+7.5 & 3 & 6.82 & $-0.68$ \\
+8.0 & 6 & 6.87 & $-1.13$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]\centering
-\includegraphics[width=0.48\linewidth]{chen_scatter.pdf}
-\caption{Predicted vs.\ reference IELTS band for the 45 Chen recordings (main mapping). Dashed line: identity; solid line: mean prediction per band. Predictions are compressed towards the middle of the range.}
+\includegraphics[width=0.48\linewidth]{chen_scatter_A.pdf}
+\caption{Predicted vs.\ reference IELTS band for the 45 Chen recordings (main mapping A). Dashed line: identity; solid line: mean prediction per band. Predictions are compressed towards the middle of the range.}
 \end{figure}
+
+\section{Why does the ranking transfer?}\label{sec:why}
+Reviewer comments asked what the transferred ranking rests on. We add four checks. Everything in this section other than the
+audio and fusion models was added after the Chen results of the text scorer were known, and is reported descriptively; the audio
+and fusion models were specified in a second written protocol that was committed before they were run on Chen.
+
+\paragraph{A different grader transfers worse.}
+We ran the BERT graders released with the S\&I challenge baseline (one model per part, on the same Whisper-small transcripts;
+for Chen the four part models are averaged). They reach $\rho=0.604$ (0.566--0.642) on S\&I eval but only $0.458$ (0.212--0.658)
+on Chen, a paired-bootstrap difference from the Qwen scorer of $-0.34$ (95\% CI $-0.58$ to $-0.16$). Its Chen predictions correlate
+0.85 with the number of words in the transcript, and the partial correlation with the IELTS band given length is $-0.05$: it
+ranks learners largely by how much they say. The Qwen scorer's predictions also correlate with length (0.72--0.84), but
+its partial correlation with the band given length is 0.68.
+
+\paragraph{By part.}
+For the Qwen scorer on S\&I eval, $\rho$ is 0.74 (P1), 0.72 (P3), 0.66 (P4) and 0.73 (P5). On Chen it is 0.86 (IELTS part 1),
+0.70 (part 2) and 0.91 (part 3), with 15 recordings per part and wide intervals, so we do not rank the parts.
+
+\paragraph{Audio and pauses.}
+We added three audio-based scores, all trained on S\&I only. (i) Frozen WavLM-base-plus \cite{chen22_wavlm}: per response, the mean and
+standard deviation of every layer over at most 60\,s of audio, a learned weighting over layers and a small MLP head (trained on
+3{,}000 of the 11{,}858 training responses for compute reasons; the text scorer saw all of them). (ii) Fluency features from
+voice-activity detection and the transcript: speech ratio, pause rate, mean pause, long-pause share (pauses of at least 0.25\,s
+and 1.0\,s), speech and articulation rate, filler and repetition rates. (iii) A ridge stack over the text score, the audio score
+and the fluency features, fitted on S\&I dev and applied unchanged to eval and Chen. All claims follow one rule fixed in advance:
+a model is better than the Qwen scorer only if the paired-bootstrap 95\% interval of the difference in $\rho$ excludes zero;
+otherwise it is comparable. Table~\ref{tab:why} shows the results.
+
+\begin{table}[t]
+\centering\small
+\caption{Spearman's $\rho$ with 95\% CI, and the paired difference from the Qwen text scorer. S\&I eval: part level, $n=1200$. Chen: $n=45$.
+``All'' is text + audio + fluency features (the headline variant, declared in advance). The zero-shot LLM is a local 3B model and a weak stand-in for
+larger LLM graders.}\label{tab:why}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{S\&I eval} & \multicolumn{2}{c}{Chen} \\
+Model & $\rho$ & vs text & $\rho$ & vs text \\
+\midrule
+Qwen text scorer & 0.706 & -- & 0.799 & -- \\
+BERT baseline & 0.604 & worse & 0.458 & worse \\
+Zero-shot 3B LLM & -- & -- & $-0.02$ & worse \\
+Audio (WavLM) only & 0.707 & comparable & 0.502 & worse \\
+Fluency features only & 0.563 & worse & 0.743 & comparable \\
+Text + audio & 0.742 & better & 0.741 & comparable \\
+Text + fluency & 0.712 & -- & 0.806 & comparable \\
+All (text + audio + fluency) & 0.741 & better ($+0.035$) & 0.820 & comparable ($+0.021$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In domain, audio alone matches the text scorer and combining them helps ($\rho$ 0.742 vs 0.706, difference $+0.036$, interval
+$+0.028$ to $+0.045$). On Chen the picture differs: the WavLM score alone transfers poorly ($0.50$, 0.22--0.72), whereas the
+fluency features alone reach $0.743$ (0.594--0.844) and the full combination $0.820$ (0.684--0.900). The combination is nominally
+ahead of the text scorer but not distinguishable from it ($+0.021$, interval $-0.072$ to $+0.139$). A plausible reading is that the
+timing and pause signal is shared across the two tests, whereas the audio embedding learns S\&I-specific recording and task
+characteristics. With 45 recordings, we cannot establish more than that.
+
+\paragraph{Unfitted timing scores and pronunciation data.}
+Uehara \cite{uehara26} reports that an unfitted average of fixed-sign timing features (pause ratio, mean length of run, speech
+rate, long-pause rate, ASR word confidence) reaches $\rho=0.76$ with a fluency criterion on ICNALE. We implemented the same recipe
+without the confidence feature, z-scored on S\&I dev. It reaches $\rho=0.59$ (0.35--0.76) on Chen and $0.49$ on S\&I eval, worse than
+our fitted fluency stack, and is not part of the headline. We also trained heads on speechocean762 \cite{zhang21_so762}, a read-speech corpus
+with accuracy, fluency, prosody and total scores, on the same WavLM statistics. They are good in domain (test $\rho$ 0.68, 0.80,
+0.79, 0.72) but weak when applied to spontaneous speech ($\rho\approx0.3$ on S\&I and 0.20--0.37 on Chen), and adding them to the
+stack changes Chen by $+0.012$ (interval $-0.019$ to $+0.047$). We draw no pronunciation conclusion, since Chen has no pronunciation labels.
 
 \section{Discussion}
 A scorer trained on one test orders learners from another test about as well as it does in domain, at least in this small
@@ -209,18 +281,30 @@ conditions differ. Two Chen recordings were truncated at 900 tokens.
 comparability; our mapping extrapolates, and the choice of alignment is an assumption bounded by the A/B sensitivity rows.
 \item We did not run a robustness check with a larger ASR model: the Whisper large-v3-turbo transcripts we had contained
 decoding loops in 17 of 45 recordings, so the comparison would not have been clean.
-\item Text-only scorer: no pronunciation or fluency features, which the speech-based graders in related work use.
+\item The audio and fluency models in Section~\ref{sec:why} use a frozen WavLM-base-plus encoder (not the large model), at most 60\,s of audio per
+response and 3{,}000 training responses; stronger encoders or fine-tuning might behave differently. The Chen recordings include the examiner's voice, which neither the voice-activity detector nor
+the ASR separates from the candidate, so the text scorer also reads the examiner's questions. All 45 ASR transcripts contain question marks
+and examiner formulas (e.g.\ ``let's talk about\ldots''); a crude filter that drops sentences containing a question mark or such a formula removes
+21\% of the words on average, 32\% at band 5.0 and 13\% at band 8.0, because weaker candidates speak less per examiner turn. This makes
+length and examiner share partly confounded with the band (Spearman between the examiner-phrase rate and the band is $-0.69$) and may flatter all
+Chen results; we have not yet rescored the filtered transcripts.
+\item The BERT, fluency and per-part analyses were added after the text scorer's Chen results were known and are descriptive.
+The zero-shot LLM baseline is a small local model and should not be read as a statement about larger LLM graders.
 \end{itemize}
 
 \section{Conclusion}
 An S\&I-trained text scorer ranks IELTS-style learner recordings with Spearman 0.80 ($n=45$), similar to its in-domain
-part-level ranking, but its absolute scores are compressed and depend on the assumed scale alignment. Future work includes a
-speech-based scorer, a second test set (for example ICNALE) and confirmed IELTS labels.
+part-level ranking, but its absolute scores are compressed and depend on the assumed scale alignment. Part of
+that ranking is not just length: a BERT baseline that mostly tracks length transfers much worse. Adding audio helps in domain but
+not on IELTS, where pause and fluency features carry the transferable signal, and no combination is distinguishable from the text scorer
+at $n=45$. Future work includes a second test set (for example ICNALE, which would also allow a fluency-specific test), a larger
+speech encoder and confirmed IELTS labels.
 
 \section*{Data handling and licence}
 S\&I data were used under the corpus licence for non-commercial research. Training and scoring on ASR transcripts ran in
 private Kaggle notebooks; datasets were kept private and are deleted after use. No S\&I data, transcripts, per-utterance
-outputs or trained models are released. Evaluation code will be made available. The Chen corpus is open data.
+outputs or trained models are released. The audio analyses were run locally: S\&I audio and the features derived from it did not leave the
+machine and will be deleted after the study. Evaluation code will be made available. The Chen corpus is open data.
 
 \section*{Use of AI tools}
 AI assistants (Claude) were used to help write and debug code and to draft and edit text. All experiments were run by the
