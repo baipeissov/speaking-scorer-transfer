@@ -275,8 +275,11 @@ A scorer trained on one test orders learners from another test about as well as 
 sample. What does not carry over is the level: the model pulls everyone towards the middle of its training range, and where
 that middle sits on the IELTS scale depends on an alignment that the corpus papers do not fix. In practice, a practice app
 built this way could rank users sensibly while telling beginners they are better than they are and advanced users that they
-are worse. The cheapest fix is calibration on a small labelled sample from the target test; we did not test it, since Chen is
-held out.
+are worse. A small labelled sample from the target test is the obvious fix, and we checked it post hoc (a linear map from score to band fitted on
+$k$ random Chen recordings and tested on the rest, 500 repeats; this uses Chen labels for calibration only, not for training). It helps
+less than we expected: for the LLM the RMSE stays at 0.78--0.79 for $k=0$ and $k=20$ (and is worse for $k=3$--5, 1.39 and 0.95), because a
+slope fitted on a handful of noisy recordings is itself unreliable; for the fused model it falls from 0.68 to 0.60 at $k=20$. So fixing
+the level needs more than a few dozen labelled recordings, or a better-anchored alignment, rather than a quick calibration.
 
 \section{Limitations}\label{sec:lim}
 \begin{itemize}
