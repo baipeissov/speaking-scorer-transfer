@@ -19,3 +19,5 @@ __pycache__/
 !/paper/main.tex
 !/paper/references.bib
 !/paper/chen_scatter.pdf
+
+!/PROTOCOL_own_frozen.md
