@@ -264,8 +264,11 @@ scored (a transcript-embedding tower was dropped on dev evidence: it memorised t
 it matches the 3B LLM ($\rho=0.706$ vs 0.706, difference $+0.000$ [$-0.024$, $+0.025$]) and, stacked with the LLM score, reaches 0.740
 (better than the LLM, $+0.034$ [$+0.025$, $+0.043$]). On Chen it reaches only $\rho=0.36$ (stack 0.67), clearly worse than the LLM, contrary
 to what we expected. Post hoc, a variant without the length features gave 0.51, whereas a linear ridge on the same eight fluency features
-reaches 0.74. So the interpretable linear head transfers where the learned nonlinear one does not; we take this as a reason to trust
-simple heads for cross-test use, not as a result about neural models in general.
+reaches 0.74. A ridge on the audio statistics reaches 0.62 on Chen (network audio tower alone 0.50), a gap well inside the noise of
+45 recordings. This is not a general weakness of nonlinear heads: holding out one S\&I part at a time (train on three parts, test on the
+fourth, $n=300$ each), the network and the ridge models are within about 0.03 of each other (for example held-out P3: network 0.66,
+ridge on audio 0.70, ridge on fluency 0.51). Our reading is limited to this: the interpretable linear fluency head carried over to IELTS
+where the learned network did not, and we cannot say why from 45 recordings.
 
 \section{Discussion}
 A scorer trained on one test orders learners from another test about as well as it does in domain, at least in this small

@@ -51,5 +51,7 @@ The stated expectation (Chen comparable) was NOT met: the jointly trained networ
 - Cause hypothesis: the fluency tower included n_words and total_time; Chen recordings (160-440 s) lie far outside the S&I range (~60 s).
   Variant v3 (`--intensive`, drops those two): dev 0.725, S&I eval 0.701; Chen fluency-only 0.465, audio+fluency 0.511, stack with Qwen 0.655.
   So the duration shift is NOT the main cause. The same 8 intensive features in a linear ridge (PROTOCOL_audio_frozen) give Chen 0.743.
-- Reading: nonlinear networks fitted to S&I fluency/audio statistics saturate or mis-extrapolate under the S&I->IELTS distribution shift,
-  while linear heads on interpretable features keep the ranking. No further Chen runs of SIMM variants will be made.
+- Linear ridge on audio layer-mean statistics (same training set): S&I eval 0.712, Chen 0.615 (vs network audio-only 0.50-0.52): inside noise.
+- Leave-one-part-out inside S&I (scripts/lopo.py, eval n=300 per part): network and ridge within ~0.03; so nonlinearity is not a general
+  transfer problem. Reading: only the fluency contrast (ridge 0.743 vs network 0.42-0.47 on Chen) is clear; cause unknown.
+  No further Chen runs of SIMM variants will be made.
