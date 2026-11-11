@@ -95,3 +95,6 @@ must be logged at the bottom with date and reason. The model, mapping and metric
   correlations for S&I (P1/P3/P4/P5) and Chen (IELTS parts 1/2/3), `scripts/per_part.py`; (ii) the S&I baseline BERT graders
   (`sandi2025-challenge-sla-models`, raw outputs, no calibration) run on the same Chen small-ASR transcripts and on S&I eval as
   a contrast, `scripts/predict_bert.py`. Both are descriptive and post hoc; the primary Chen result is unchanged.
+
+- 2026-11-12 (post hoc, Chen labels seen): `scripts/calib_samples.py` fits a linear score->band map on k random Chen recordings (k=3..20) and evaluates on the rest (500 repeats) to ask how many labelled samples fix the level. Analysis only; no model or protocol choice depends on it. Result: Qwen RMSE 0.78 (k=0, mapping A) vs 0.79 (k=20); fused model 0.68 -> 0.60. Own-model (SIMM) Chen runs are logged in PROTOCOL_own_frozen.md. Test-taker cluster bootstrap on S&I eval (`cluster_boot.py`) uses no Chen data.
+- 2026-11-12 (planned, pending the user): examiner-stripped transcripts (`data/asr_chen_small_noexam.csv`) to be scored on Kaggle with the same adapter (`docs/kaggle/rescore_noexam_cell.py`) as a post-hoc sensitivity check; result to be logged here.
