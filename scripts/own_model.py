@@ -17,8 +17,14 @@ FLU = ["speech_ratio", "pauses_per_s", "mean_pause", "long_pause_ratio", "speech
 GRID = torch.arange(4, 12).float() / 2
 
 
+INTENSIVE_ONLY = False  # --intensive: drop n_words/total_time (length terms) so duration shift cannot leak in
+
+
 def flu_matrix(df):
-    X = df[FLU].to_numpy("float64").copy(); X[:, -2:] = np.log1p(X[:, -2:]); return X.astype("float32")
+    cols = FLU[:-2] if INTENSIVE_ONLY else FLU
+    X = df[cols].to_numpy("float64").copy()
+    if not INTENSIVE_ONLY: X[:, -2:] = np.log1p(X[:, -2:])
+    return X.astype("float32")
 
 
 def load(split):
@@ -94,6 +100,8 @@ def train(Dtr, Ddv, mods, seed, epochs=80, lr=3e-4, wd=1e-2, patience=10, bs=64,
 
 
 def main(a):
+    global INTENSIVE_ONLY
+    INTENSIVE_ONLY = a.intensive
     mods = a.mods.split(","); os.makedirs("results/own", exist_ok=True)
     tr, dv, ev = load("train"), load("dev"), load("eval")
     mu, sd = tr["F"].mean(0), tr["F"].std(0) + 1e-6
@@ -129,5 +137,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--name", required=True); ap.add_argument("--mods", default="audio,flu,text")
     ap.add_argument("--seeds", type=int, default=5); ap.add_argument("--lr", type=float, default=3e-4); ap.add_argument("--hidden", type=int, default=256)
     ap.add_argument("--dropout", type=float, default=0.3); ap.add_argument("--moddrop", type=float, default=0.15)
-    ap.add_argument("--predict", choices=["chen"]); ap.add_argument("--chen-text", default="chen")
+    ap.add_argument("--intensive", action="store_true"); ap.add_argument("--predict", choices=["chen"]); ap.add_argument("--chen-text", default="chen")
     main(ap.parse_args())
