@@ -39,4 +39,17 @@ already-computed `results/kaggle/pred_chen.csv`. Examiner-stripped transcripts a
 Anything run after this commit that differs from the above goes in the deviation log below.
 
 ## Deviation log
-(none yet)
+(none to the frozen run; additions below are post hoc, labelled, and not used for any selection)
+
+## Results of the frozen run (2026-11-12, scored once)
+S&I eval (n=1200): SIMM 0.706 (= Qwen 0.706, comparable, diff +0.000 [-0.024, +0.025]); stack Qwen+SIMM 0.740 (better, +0.034 [+0.025, +0.043]).
+Chen (n=45): SIMM 0.362 [0.059, 0.624] (WORSE than Qwen 0.799, diff -0.437 [-0.740, -0.158]); stack 0.668 (worse, -0.131 [-0.276, -0.007]).
+The stated expectation (Chen comparable) was NOT met: the jointly trained network does not transfer to IELTS.
+
+## Post-hoc diagnostics (Chen seen; none used to choose anything)
+- Single towers, same recipe: fluency-only 0.417, audio-only 0.523 (3 seeds).
+- Cause hypothesis: the fluency tower included n_words and total_time; Chen recordings (160-440 s) lie far outside the S&I range (~60 s).
+  Variant v3 (`--intensive`, drops those two): dev 0.725, S&I eval 0.701; Chen fluency-only 0.465, audio+fluency 0.511, stack with Qwen 0.655.
+  So the duration shift is NOT the main cause. The same 8 intensive features in a linear ridge (PROTOCOL_audio_frozen) give Chen 0.743.
+- Reading: nonlinear networks fitted to S&I fluency/audio statistics saturate or mis-extrapolate under the S&I->IELTS distribution shift,
+  while linear heads on interpretable features keep the ranking. No further Chen runs of SIMM variants will be made.
