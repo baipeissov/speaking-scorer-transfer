@@ -257,6 +257,16 @@ with accuracy, fluency, prosody and total scores, on the same WavLM statistics. 
 0.79, 0.72) but weak when applied to spontaneous speech ($\rho\approx0.3$ on S\&I and 0.20--0.37 on Chen), and adding them to the
 stack changes Chen by $+0.012$ (interval $-0.019$ to $+0.047$). We draw no pronunciation conclusion, since Chen has no pronunciation labels.
 
+\paragraph{A jointly trained network does not transfer.}
+We also trained one small network from scratch on S\&I (about 3,000 responses): learned weights over the WavLM layer statistics plus a
+fluency tower, fused by an MLP that outputs a distribution over the eight score levels. Its configuration was frozen before Chen was
+scored (a transcript-embedding tower was dropped on dev evidence: it memorised topics and fell from dev 0.59 to eval 0.45). On S\&I eval
+it matches the 3B LLM ($\rho=0.706$ vs 0.706, difference $+0.000$ [$-0.024$, $+0.025$]) and, stacked with the LLM score, reaches 0.740
+(better than the LLM, $+0.034$ [$+0.025$, $+0.043$]). On Chen it reaches only $\rho=0.36$ (stack 0.67), clearly worse than the LLM, contrary
+to what we expected. Post hoc, a variant without the length features gave 0.51, whereas a linear ridge on the same eight fluency features
+reaches 0.74. So the interpretable linear head transfers where the learned nonlinear one does not; we take this as a reason to trust
+simple heads for cross-test use, not as a result about neural models in general.
+
 \section{Discussion}
 A scorer trained on one test orders learners from another test about as well as it does in domain, at least in this small
 sample. What does not carry over is the level: the model pulls everyone towards the middle of its training range, and where
