@@ -1,0 +1,42 @@
+# Protocol: own multimodal grader (SIMM) - frozen before any Chen scoring
+
+Status: DRAFT until committed. The commit that adds this file is the freeze; `scripts/own_model.py --predict chen` and
+`scripts/text_embed.py --kind chen` refuse to run on Chen until this file is git-tracked.
+
+## Model
+SIMM = two towers trained from scratch on S&I train only (frozen public encoder WavLM-base-plus only). The planned third tower
+(frozen MiniLM transcript embedding) was DROPPED on dev evidence (see Dev log), so it is not used for Chen:
+1. audio: frozen WavLM-base-plus per-layer mean/std statistics (60 s cap), learned softmax layer weights, LayerNorm, Linear;
+2. fluency: Silero-VAD + ASR-text features (8 intensive features + log n_words + log total_time), z-scored on S&I train;
+(3. dropped: frozen all-MiniLM-L6-v2 transcript embedding.)
+Fusion MLP -> softmax over the 8 grid scores 2.0..5.5; prediction = expectation. Loss = soft-target CE (sigma 0.5 half-steps) + 0.5 MSE.
+Modality dropout 0.15. Selection and early stopping on S&I dev only. Seeds averaged.
+
+## Training set
+First 3000 S&I train responses with extracted audio features (same frozen subset as PROTOCOL_audio_frozen.md).
+
+## Hyper-parameters (filled from dev only before commit)
+mods = audio,flu; hidden 256; dropout 0.3; modality dropout 0.15; lr 3e-4; AdamW wd 1e-2; batch 64; max 80 epochs, patience 10 on dev
+Spearman; 5 seeds averaged; train = first 3000 train responses (2907 have all inputs). Stack with Qwen text score: standardise + RidgeCV
+(5-fold) fitted on S&I dev (n=876) only.
+
+## Dev log (what was tried before freezing)
+- audio+flu+MiniLM text: dev 0.710 (3 seeds). audio only: dev 0.714. flu only: 0.637. text only: 0.592. audio+flu: dev 0.737.
+  Dev alone selects audio+flu. I also looked at S&I eval for these runs (text tower: eval 0.450 text only, 0.628 all three; audio+flu 0.707);
+  the eval numbers agree with the dev choice and were not used to pick between audio+flu configurations. Hyper-parameter grid
+  (h 128/256/512, dropout .2-.5, moddrop 0-.3, lr 3e-4/1e-3): all dev 0.728-0.739, differences are noise; defaults kept.
+- Interpretation: the text-embedding tower memorises topics/prompts shared between train and dev and does not transfer to eval.
+
+## Primary question and claim rule
+Is SIMM (alone) and SIMM + Qwen text score (ridge stack fitted on S&I dev) better than the Qwen text scorer on S&I eval (n=1200) and on
+Chen (n=45)? Spearman, paired bootstrap 95% CI of the difference; CI excludes 0 -> better/worse, else comparable (same rule as before).
+Expectation stated in advance: S&I eval gain, Chen comparable (n=45 cannot resolve differences below about 0.1).
+
+## Chen rules
+Chen is scored once with the dev-chosen configuration. No Chen-based tuning. The final model uses no transcript embedding; its only text input is the
+ASR-derived fluency features (word counts, rates, fillers, repeats) from `data/asr_chen_small.csv`. The Qwen score used in the stack is the
+already-computed `results/kaggle/pred_chen.csv`. Examiner-stripped transcripts are a post-hoc sensitivity analysis only.
+Anything run after this commit that differs from the above goes in the deviation log below.
+
+## Deviation log
+(none yet)
