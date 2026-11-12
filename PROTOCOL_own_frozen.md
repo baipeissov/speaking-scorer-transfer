@@ -68,3 +68,4 @@ Chen (n=45): full-data SIMM 0.679 [0.457, 0.834], vs Qwen -0.120 [-0.351, +0.102
 The stated expectation (still worse) was NOT met: with 11,497 instead of 2,907 training responses the Chen score rose from 0.362 to 0.679.
 Consequence: the earlier Chen failure was mostly a training-set-size effect, so the post-hoc "linear transfers where the network does not" reading above
 is withdrawn (it was confounded with training size). S&I eval cluster bootstrap: SIMM-full vs Qwen +0.026 [0.0007, 0.053] (marginal), stack +0.044 [0.034, 0.057].
+- Post hoc seed-stability (Chen seen, no tuning): 8 further single-seed full-data models (seeds 10-17) score Chen 0.629-0.699 (mean 0.662) vs 0.679 for the 5-seed average, so the result is not a lucky seed.
