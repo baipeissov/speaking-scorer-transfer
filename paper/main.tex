@@ -261,18 +261,18 @@ with $\rho=0.44$ (accuracy), 0.49 (fluency), 0.52 (prosody) and 0.49 (total) (ri
 trained on that corpus. This is an exploratory second-corpus check, not a pre-specified test, and the construct differs (read sentences,
 pronunciation-oriented labels), but it shows the audio representation carries proficiency information beyond one test format.
 
-\paragraph{A jointly trained network does not transfer.}
-We also trained one small network from scratch on S\&I (about 3,000 responses): learned weights over the WavLM layer statistics plus a
-fluency tower, fused by an MLP that outputs a distribution over the eight score levels. Its configuration was frozen before Chen was
-scored (a transcript-embedding tower was dropped on dev evidence: it memorised topics and fell from dev 0.59 to eval 0.45). On S\&I eval
-it matches the 3B LLM ($\rho=0.706$ vs 0.706, difference $+0.000$ [$-0.024$, $+0.025$]) and, stacked with the LLM score, reaches 0.740
-(better than the LLM, $+0.034$ [$+0.025$, $+0.043$]). On Chen it reaches only $\rho=0.36$ (stack 0.67), clearly worse than the LLM, contrary
-to what we expected. Post hoc, a variant without the length features gave 0.51, whereas a linear ridge on the same eight fluency features
-reaches 0.74. A ridge on the audio statistics reaches 0.62 on Chen (network audio tower alone 0.50), a gap well inside the noise of
-45 recordings. This is not a general weakness of nonlinear heads: holding out one S\&I part at a time (train on three parts, test on the
-fourth, $n=300$ each), the network and the ridge models are within about 0.03 of each other (for example held-out P3: network 0.66,
-ridge on audio 0.70, ridge on fluency 0.51). Our reading is limited to this: the interpretable linear fluency head carried over to IELTS
-where the learned network did not, and we cannot say why from 45 recordings.
+\paragraph{A small jointly trained network transfers once it has enough data.}
+We also trained one small network from scratch on S\&I: learned weights over the WavLM layer statistics plus a fluency tower, fused by an MLP
+that outputs a distribution over the eight score levels. Its configuration was frozen before Chen was scored (a transcript-embedding tower was
+dropped on dev evidence: it memorised topics and fell from dev 0.59 to eval 0.45). Trained on 2,907 responses it matches the 3B LLM on S\&I eval
+($\rho=0.706$) but reaches only $\rho=0.36$ on Chen (stack 0.67), clearly worse than the LLM, contrary to what we expected. Post hoc diagnostics
+(removing the length features: 0.51; linear ridge on the same fluency features: 0.74; ridge on audio: 0.62; holding out one S\&I part at a time:
+network and ridge within about 0.03) did not explain it. Training on all 11,497 responses, announced before scoring Chen again, answered it:
+S\&I eval $\rho=0.732$ (better than the LLM by $+0.026$ [0.004, 0.050]; $+0.0007$ to $+0.053$ when test takers are resampled), Chen
+$\rho=0.679$ (comparable to the LLM, $-0.120$ [$-0.351$, $+0.102$]), and the stack with the LLM score 0.751 on S\&I (better, $+0.044$) and 0.797
+on Chen (comparable). So the first failure was mostly too little training data, and our pre-registered expectation that more data would not help was wrong.
+Dev Spearman rose steadily with data (2,907: 0.738; 5,821: 0.744; 8,730: 0.751; 11,497: 0.753). With 45 recordings Chen cannot tell the
+network from the LLM, and the network alone remains below the hand-built fluency stack there (0.82).
 
 \section{Discussion}
 A scorer trained on one test orders learners from another test about as well as it does in domain, at least in this small
