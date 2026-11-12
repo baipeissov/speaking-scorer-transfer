@@ -55,3 +55,10 @@ The stated expectation (Chen comparable) was NOT met: the jointly trained networ
 - Leave-one-part-out inside S&I (scripts/lopo.py, eval n=300 per part): network and ridge within ~0.03; so nonlinearity is not a general
   transfer problem. Reading: only the fluency contrast (ridge 0.743 vs network 0.42-0.47 on Chen) is clear; cause unknown.
   No further Chen runs of SIMM variants will be made.
+
+## Addendum A (2026-11-12, written BEFORE the full-data model is scored on Chen): scale-up
+Same recipe and hyper-parameters, but trained on all S&I train responses with extracted features (11,497; features in `data/audio_feats/bp60_big`,
+separate from the frozen 3,000 subset). Learning curve on dev/eval (S&I only): 2,907 -> dev 0.738 / eval 0.706; 5,821 -> 0.744 / 0.720; 8,730 -> 0.751 / 0.730;
+11,497 -> 0.753 / 0.732 (name `bigfull`, 5 seeds). On S&I eval it is better than the 3B LLM (+0.026 [0.004, 0.050], response-level bootstrap).
+Chen will be scored ONCE with this model (`--feats data/audio_feats/bp60_big --name bigfull --intensive` is NOT used; default features as in the frozen run).
+Expectation stated in advance: more S&I data does not fix the transfer failure, so Chen stays well below the LLM (worse). Any other outcome is reported as is.
