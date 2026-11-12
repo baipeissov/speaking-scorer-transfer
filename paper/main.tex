@@ -26,7 +26,9 @@ so we treat the results as an initial estimate.
 To see why the ranking transfers, we compare it with a BERT baseline grader, split results by part and response length,
 and add audio-based and pause-based scores. The BERT baseline transfers much worse ($\rho=0.46$) and mostly tracks length.
 A frozen WavLM audio model helps in domain, where text plus audio beats text alone, but alone it does not transfer to IELTS
-($\rho=0.50$); pause and fluency features do ($\rho=0.74$). No combination is distinguishable from the text scorer on 45 recordings.
+($\rho=0.50$); pause and fluency features do ($\rho=0.74$). A small audio-and-fluency network trained from scratch on S\&I matches the LLM in domain
+($\rho=0.73$ vs 0.71) and, with the LLM score, improves on it ($0.75$); on IELTS it reaches 0.68 alone and 0.80 stacked, but it needed all 11{,}497 training responses to do so (0.36 with 2{,}907).
+No combination is distinguishable from the text scorer on 45 recordings.
 \end{abstract}
 
 \section{Introduction}
