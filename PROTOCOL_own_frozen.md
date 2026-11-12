@@ -62,3 +62,9 @@ separate from the frozen 3,000 subset). Learning curve on dev/eval (S&I only): 2
 11,497 -> 0.753 / 0.732 (name `bigfull`, 5 seeds). On S&I eval it is better than the 3B LLM (+0.026 [0.004, 0.050], response-level bootstrap).
 Chen will be scored ONCE with this model (`--feats data/audio_feats/bp60_big --name bigfull --intensive` is NOT used; default features as in the frozen run).
 Expectation stated in advance: more S&I data does not fix the transfer failure, so Chen stays well below the LLM (worse). Any other outcome is reported as is.
+
+### Addendum A result (scored once, 2026-11-12)
+Chen (n=45): full-data SIMM 0.679 [0.457, 0.834], vs Qwen -0.120 [-0.351, +0.102] = comparable; stack Qwen+SIMM 0.797, -0.002 [-0.111, +0.100] = comparable.
+The stated expectation (still worse) was NOT met: with 11,497 instead of 2,907 training responses the Chen score rose from 0.362 to 0.679.
+Consequence: the earlier Chen failure was mostly a training-set-size effect, so the post-hoc "linear transfers where the network does not" reading above
+is withdrawn (it was confounded with training size). S&I eval cluster bootstrap: SIMM-full vs Qwen +0.026 [0.0007, 0.053] (marginal), stack +0.044 [0.034, 0.057].
