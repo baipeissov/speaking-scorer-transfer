@@ -21,3 +21,12 @@ __pycache__/
 !/paper/chen_scatter.pdf
 
 !/PROTOCOL_own_frozen.md
+
+# pronunciation work: code, draft protocol, Kaggle cell only
+!/src/
+!/src/**/
+!/src/**/*.py
+!/PROTOCOL_pronunciation_DRAFT.md
+!/docs/
+/docs/*
+!/docs/kaggle/
