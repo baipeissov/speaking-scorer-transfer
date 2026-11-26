@@ -1,0 +1,39 @@
+# DRAFT protocol: ICNALE Spoken Monologue as a second zero-shot test set (NOT frozen; not to be committed until the data are in hand)
+
+Status: drafted 2026-11-11 while access (registration, Terms of Use acceptance) is pending on Alemger. Becomes `PROTOCOL_icnale_frozen.md`
+and is committed BEFORE any model output is produced for ICNALE. Terms noted from the ICNALE About page: no redistribution; Spoken Dialogue
+interviewer speech must not be analysed (so Spoken Dialogue is OUT of scope); cite Ishikawa (2023, The ICNALE Guide, Routledge) and the SM module paper.
+
+## Test set
+- ICNALE Spoken Monologue (v2.1): about 4,400 samples, 1,100 speakers, Asian L1s; CEFR-type level per speaker from test scores / VST
+  (A2, B1_1, B1_2, B2+), NOT from a rater. Test-only: never for training, selection or calibration.
+- Design (reported by the teammate from the data): each speaker has 4 recordings = 2 topics x 2 attempts (about 60 s each).
+- Unit of analysis: the SPEAKER (agreed 2026-11-26). The level is given per speaker, so every recording is scored, and the speaker score is
+  the mean of that speaker's recording-level predictions. Level coded A2=1, B1_1=2, B1_2=3, B2+=4. Recordings are never treated as
+  independent samples; all bootstraps resample speakers.
+- Incomplete data (rule fixed before freezing): main analysis = mean over the speaker's available, usable recordings (at least 1);
+  sensitivity = only speakers with all 4 usable recordings. "Unusable" = file missing, unreadable, or under 10 s of audio; decided from the
+  file list and audio metadata only, before any model output. The number of speakers with fewer than 4 usable recordings is counted from the
+  file list and written here before freezing: [TO FILL].
+- Blinding: predictions are produced from a recording list WITHOUT the level column. Levels are joined to the predictions only at the
+  evaluation step, after all predictions for the run are written.
+- Audio transcribed with the same faster-whisper small settings as Chen (frozen in PROTOCOL_chen_frozen.md); audio features: same WavLM-base-plus
+  statistics (60 s cap), same fluency features, same fusion stacks fitted on S&I dev. The monologue tasks are short, so the cap rarely binds.
+
+## Models (all existing; no refitting)
+Text: the Qwen2.5-3B QLoRA scorer (needs a GPU run on Kaggle; alternatively test without it); BERT baseline; audio head `final`; fluency stack;
+fusion variants `all` (headline) and `all+so762`; zero-shot 3B LLM prompt adapted to CEFR levels is NOT included (would need a new prompt).
+## Metrics
+Spearman vs ordinal level (primary, speaker-level bootstrap 2000, 95% CI); Kendall tau-b; mean prediction per level; paired-bootstrap claim rule
+vs Qwen as in the audio protocol. No score mapping (ordinal levels only). Also Spearman within task type if the metadata give it.
+Descriptive secondary analyses (no claims, no model choice depends on them):
+- Attempt 1 vs attempt 2: paired difference of predictions within speaker. The second attempt follows the first on the same topic, so it may
+  be genuinely better (rehearsal) as well as differ in what the model picks up; a difference is reported, not interpreted as a model flaw.
+- Topic 1 vs topic 2: paired difference within speaker.
+- One recording (attempt 1, topic 1) vs mean of 4: Spearman with level, to show how much the amount of speech matters.
+## Expectations stated in advance
+Range restriction (A2-B2+ only) and 4 coarse levels lower all Spearman values compared with Chen; text-only models are expected to rank by fluency
+and length; the audio and fluency features are expected to be more useful here than on Chen because there is no examiner voice. Level labels come
+from tests, so agreement with them is not agreement with human speaking raters.
+## Open items
+File format and transcripts in the SM zip unknown; size unknown (disk: about 4 GB free, so download to an external drive or delete caches first).
