@@ -26,7 +26,7 @@ __pycache__/
 !/src/
 !/src/**/
 !/src/**/*.py
-!/PROTOCOL_pronunciation_DRAFT.md
+!/PROTOCOL_pronunciation_frozen.md
 !/docs/
 /docs/*
 !/docs/kaggle/
