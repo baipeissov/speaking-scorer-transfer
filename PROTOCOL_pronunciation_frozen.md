@@ -107,3 +107,13 @@ Primary metric Spearman; claim rule as sec. 6 with the speaker-cluster bootstrap
   aggregated to responses by phone count; stack fitted on the 876 dev responses that have all inputs (as in the audio protocol), scored once
   on S&I eval (n=1200). Spearman / RMSE: reference T+W+F 0.741 / 0.494; headline T+W+F+P 0.743 / 0.492; W+F+P 0.705; T+F+P 0.721;
   T+W+P 0.744; P alone 0.545 / 0.622. H1: +0.002 [-0.000, +0.005] (test-taker cluster bootstrap) -> comparable (null, as expected in sec. 1).
+- 2026-11-27, OpenEnded (sec. 7b), `scripts/pron_eval_oe_chen.py` -> `results/pron/oe_runs.json`. n=1000 test responses, 250 speakers
+  (speaker-cluster bootstrap, 2000). Target = mean of averaged Accuracy, Fluency, Prosody. Each run scored once.
+  R1 P alone (mean of so762 accuracy/fluency/prosodic heads): Spearman 0.438 [0.375, 0.499].
+  R2 W+F 0.664 [0.609, 0.714]; W+F+P 0.679 [0.627, 0.726]; diff +0.015 [+0.009, +0.023] -> better.
+  Descriptive only (not pre-registered): raw audio head W alone 0.682 [0.630, 0.729], i.e. the S&I-fitted fluency weights do not help here.
+  R3 pending (Qwen on Kaggle).
+- 2026-11-27, Chen (sec. 7), same script -> `results/pron/chen_runs.json`, n=45, paired bootstrap 2000.
+  R1 T+W+F 0.820 [0.669, 0.901] vs T+W+F+P 0.764 [0.561, 0.884]: -0.056 [-0.159, +0.003] -> comparable (H2 not supported).
+  R2 P alone 0.627 [0.381, 0.791] vs Qwen 0.799: -0.172 [-0.325, -0.055] -> worse.
+  R3 T+P 0.769 [0.564, 0.890] vs Qwen: -0.030 [-0.081, +0.008] -> comparable.
