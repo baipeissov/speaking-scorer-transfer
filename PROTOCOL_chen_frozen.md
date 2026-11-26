@@ -98,3 +98,9 @@ must be logged at the bottom with date and reason. The model, mapping and metric
 
 - 2026-11-12 (post hoc, Chen labels seen): `scripts/calib_samples.py` fits a linear score->band map on k random Chen recordings (k=3..20) and evaluates on the rest (500 repeats) to ask how many labelled samples fix the level. Analysis only; no model or protocol choice depends on it. Result: Qwen RMSE 0.78 (k=0, mapping A) vs 0.79 (k=20); fused model 0.68 -> 0.60. Own-model (SIMM) Chen runs are logged in PROTOCOL_own_frozen.md. Test-taker cluster bootstrap on S&I eval (`cluster_boot.py`) uses no Chen data.
 - 2026-11-12 (planned, pending the user): examiner-stripped transcripts (`data/asr_chen_small_noexam.csv`) to be scored on Kaggle with the same adapter (`docs/kaggle/rescore_noexam_cell.py`) as a post-hoc sensitivity check; result to be logged here.
+- 2026-11-26 (post hoc, Chen labels seen; suggested by Dr Banno's review of the draft, email 2026-11-24): (i) each S&I BERT part grader
+  scored on Chen separately instead of only their average (same predictions as the 2026-10-29 entry, no new model run): Spearman P1 0.44
+  [0.18, 0.65], P3 -0.34 [-0.61, -0.03], P4 0.03 [-0.26, 0.33], P5 0.59 [0.36, 0.75], average 0.46. (ii) Mapping D: S&I -> IELTS via the
+  official IELTS-CEFR bands (ielts.org: B1 4.0-5.0, B2 5.5-6.5, C1 7.0-8.0), integer = start of level, IELTS = 1.5*s - 0.5, no CES.
+  Qwen raw: RMSE 0.81, bias +0.32, within +-0.5 56%, within +-1 93% (A stays the main mapping; D is a sensitivity row). Both descriptive;
+  primary Spearman unchanged. `scripts/mapping_d.py` -> `results/posthoc/mapD_bertparts_chen.json`.

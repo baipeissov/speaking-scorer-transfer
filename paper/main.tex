@@ -104,7 +104,9 @@ the published Cambridge correspondence \cite{cambridge_ielts_2019}: IELTS 5.0 = 
 not speaking alone, and Cambridge claims only broad comparability. The corpus papers do not state this alignment. Before scoring Chen we had pre-specified the
 midpoint alignment ($\mathrm{CES}=20s+85$); after the clarification we use $+80$ as the main mapping and keep the pre-specified $+85$ and
 a middle-of-level $+90$ as sensitivity rows (the change is a correction from the corpus authors, not a result-driven choice; it is
-logged in the protocol). Mapped metrics are secondary; Spearman, which needs no mapping, is primary.
+logged in the protocol). Mapped metrics are secondary; Spearman, which needs no mapping, is primary. As a post-hoc check suggested by a
+reviewer we also skip the CES and use the official IELTS--CEFR bands \cite{ielts_cefr} (B1 4.0--5.0, B2 5.5--6.5, C1 7.0--8.0) with an
+integer S\&I score at the start of its level, which gives IELTS $=1.5s-0.5$ (mapping D, Table~1).
 
 \section{Method}
 \paragraph{ASR.}
@@ -157,6 +159,7 @@ Mapping & Bias & RMSE & Within $\pm0.5$ & Within $\pm1.0$ \\
 A: main, integer = start of level ($+80$) & $+0.09$ & 0.78 & 55.6\% & 95.6\% \\
 C: pre-specified midpoint ($+85$) & $+0.42$ & 0.88 & 48.9\% & 82.2\% \\
 B: integer = middle of level ($+90$) & $+0.77$ & 1.08 & 37.8\% & 66.7\% \\
+D: IELTS--CEFR bands, no CES (post hoc) & $+0.32$ & 0.81 & 55.6\% & 93.3\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -206,6 +209,11 @@ on Chen, a paired-bootstrap difference from the Qwen scorer of $-0.34$ (95\% CI 
 0.85 with the number of words in the transcript, and the partial correlation with the IELTS band given length is $-0.05$: it
 ranks learners largely by how much they say. The Qwen scorer's predictions also correlate with length (0.72--0.84), but
 its partial correlation with the band given length is 0.68.
+Scored one at a time (post hoc, at a reviewer's suggestion), the four BERT part graders differ sharply on Chen: $\rho=0.44$ for the P1
+grader (short answers to questions), $-0.34$ for P3 (long turn), $0.03$ for P4 (presentation from a graphic) and $0.59$ for P5 (answers
+to a series of questions on one topic); their average gives 0.46. The graders trained on question-and-answer parts transfer best to the
+dialogic IELTS recordings, while the long-turn grader ranks them in reverse, so how close the training part is to the test format
+matters for this grader ($n=45$; the P3 interval is $-0.61$ to $-0.03$).
 
 \paragraph{By part.}
 For the Qwen scorer on S\&I eval, $\rho$ is 0.74 (P1), 0.72 (P3), 0.66 (P4) and 0.73 (P5). On Chen it is 0.86 (IELTS part 1),
