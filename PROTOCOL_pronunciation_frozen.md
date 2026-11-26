@@ -1,19 +1,29 @@
-# Protocol DRAFT: pronunciation tower (NOT FROZEN)
+# Protocol: pronunciation tower (FROZEN 2026-11-26)
 
-Status: draft for review, 2026-11-18. No pronunciation feature has been extracted from S&I or Chen. This file freezes nothing.
-Before any Chen run it must be reviewed, renamed `PROTOCOL_pronunciation_frozen.md` and committed. It extends the audio, multicorpus and
-own-model protocols and changes none of them.
+Status: frozen 2026-11-26, before any GOP feature was extracted from S&I, Chen or OpenEnded and before any OpenEnded score was seen.
+Only the speechocean762 head validation (sec. 4) was run beforehand. Changes after this commit go to the Deviation log. It extends the
+audio, multicorpus and own-model protocols and changes none of them.
 
 ## 1. Hypotheses
 - H1: adding pronunciation features improves S&I eval over text+WavLM+fluency (reference: fusion variant `all`, part-level Spearman 0.741).
 - H2: the gain carries over to Chen (reference: `all`, Spearman 0.820, n=45).
-- A null result on either is a valid, reportable outcome.
+- H3: pronunciation features transfer to a second, larger out-of-domain set: OpenEnded human-rated test split (n=1000, sec. 2b).
+- A null result on any is a valid, reportable outcome.
 - Expectation stated in advance: H1 small gain or null; H2 "comparable". The speechocean762 WavLM heads added nothing on S&I eval
   (0.741 vs 0.741), and n=45 cannot resolve differences below about 0.1.
 
 ## 2. Status of Chen as a test set
 Chen labels and many model results have already been seen, including a speechocean762 extension (`all+so762` 0.832). Chen is therefore
 a reused test set, not a fresh one. The paper must say so. All choices below are made on speechocean762 and S&I only.
+
+## 2b. OpenEnded (main out-of-domain test for this protocol)
+- Chen et al., SLT 2026 (arXiv 2609.15666), HF `yuwchen/OpenEnded`, CC BY 4.0. Open-response English practice speech, Mandarin L1.
+- Only `human_test.csv` is used: 1000 utterances, 250 speakers, accuracy/fluency/prosody 1-5 from 3 raters plus their average.
+  The Gemini-labelled train/dev splits are never used (not for training, selection or calibration). Test-only, never tuned on.
+- Target: holistic = mean of the averaged Accuracy, Fluency, Prosody (as suggested by Dr Banno); per-dimension results secondary.
+- Audio: only the 1000 test WAVs, extracted from the remote zip; stored in ~/openended, outside git.
+- ASR: faster-whisper `small`, beam 5, condition_on_previous_text=False, language en (same settings as the Chen main run).
+- Construct differs from S&I (delivery-focused analytic scores vs holistic proficiency); the paper must say so.
 
 ## 3. Features
 - Phone posteriors: `facebook/wav2vec2-lv-60-espeak-cv-ft` (Apache-2.0, 1.26 GB), frozen, restricted to the fixed en-us inventory in
@@ -33,6 +43,9 @@ a reused test set, not a fresh one. The paper must say so. All choices below are
 - Trained on speechocean762 train only (2500 utterances), with an 80/20 speaker-disjoint split for early stopping (seed 0, 3 seeds averaged).
 - Targets: accuracy, fluency, prosodic, total. Test split (2500) is scored once; report PCC per target, with Spearman alongside.
 - Head type (ridge vs small MLP) is chosen on the speaker-disjoint validation split only.
+- DONE 2026-11-26 (before freezing, no S&I/Chen/OpenEnded data touched): `scripts/pron_head.py`, 16 features. Test PCC / Spearman:
+  accuracy 0.692 / 0.638 (ridge), fluency 0.741 / 0.676 (MLP), prosodic 0.732 / 0.678 (ridge), total 0.727 / 0.665 (MLP).
+  These heads are fixed from here on (`~/sandi-pron/heads.pkl`).
 
 ## 5. Fusion and ablation
 Standardise + RidgeCV stack fitted on S&I dev only, applied unchanged elsewhere (`scripts/fusion.py` recipe).
@@ -75,11 +88,16 @@ controlling for words). Chen cells are small and are descriptive only.
 - No claim about L1 groups or fairness: S&I has no L1 labels, and speechocean762 is Mandarin-L1 with half children.
 - No claim of operational readiness or equivalence to official IELTS scoring.
 
-## 10. Open decisions before freezing
-- S&I extraction scope: all train responses, or only dev + eval (the stack is fitted on dev, and the head trains on speechocean762, so
-  train audio may not be needed).
-- Whether head outputs alone or head outputs + raw GOP statistics enter the stack.
-- Memory limit for long Chen recordings (forward-backward scales with frames x phones).
+## 7b. OpenEnded runs (pre-registered, each scored once; n=1000, speaker-cluster bootstrap by user_id)
+1. `oe-R1-pron-alone`: mean of the so762 head outputs (accuracy, fluency, prosodic) vs holistic target. No S&I involved.
+2. `oe-R2-audio`: S&I-fitted stack W+F vs W+F+P (no text; needs no Kaggle).
+3. `oe-R3-headline`: S&I-fitted stack T+W+F vs T+W+F+P (T = Qwen on OpenEnded small-ASR, run on Kaggle; OpenEnded is open data).
+Primary metric Spearman; claim rule as sec. 6 with the speaker-cluster bootstrap. No mapping (different scale).
+
+## 10. Decisions (resolved 2026-11-26 by Alemger)
+- S&I extraction scope: dev + eval only (stack fitted on dev; head trained on speechocean762, so train audio is not needed).
+- Stack input: the 4 head outputs only (accuracy, fluency, prosodic, total), not raw GOP statistics.
+- Long recordings (Chen, any long file): processed in 30 s windows (extractor default), results combined.
 
 ## Deviation log
-(not applicable until frozen)
+(none yet)
