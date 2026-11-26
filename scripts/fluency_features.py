@@ -60,8 +60,14 @@ def fluency_from_audio(wavs):
 
 
 def main(a):
-    name = "chen" if a.kind == "chen" else a.split
-    if a.kind == "chen":
+    name = a.kind if a.kind in ("chen", "oe") else a.split
+    if a.kind == "oe":
+        if subprocess.run(["git", "ls-files", "--error-unmatch", "PROTOCOL_pronunciation_frozen.md"], capture_output=True).returncode != 0:
+            sys.exit("refusing to run on OpenEnded: PROTOCOL_pronunciation_frozen.md is not committed")
+        m = pd.read_csv("data/pron/oe_manifest.csv", dtype={"id": str})
+        resp = {i: [p] for i, p in zip(m["id"], m["audio_path"])}
+        asr = pd.read_csv(os.path.expanduser("~/openended/asr_oe_small.csv"), dtype={"id": str}).set_index("id")["transcript_asr"].fillna("")
+    elif a.kind == "chen":
         if subprocess.run(["git", "ls-files", "--error-unmatch", "PROTOCOL_audio_frozen.md"], capture_output=True).returncode != 0:
             sys.exit("refusing to run on Chen: PROTOCOL_audio_frozen.md is not committed")
         m = pd.read_csv("data/chen_manifest.csv", dtype={"id": str})
@@ -96,7 +102,7 @@ def main(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", choices=["si", "chen"], required=True)
+    ap.add_argument("--kind", choices=["si", "chen", "oe"], required=True)
     ap.add_argument("--split", choices=["train", "dev", "eval"])
     ap.add_argument("--feats", default="data/audio_feats/base-plus_cap60", help="use responses that have features here")
     a = ap.parse_args()

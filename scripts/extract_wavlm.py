@@ -86,9 +86,16 @@ def chen_responses():
     return [(i, [(p, os.path.exists(p))]) for i, p in zip(m["id"], m["audio_path"])]
 
 
+def oe_responses():
+    if subprocess.run(["git", "ls-files", "--error-unmatch", "PROTOCOL_pronunciation_frozen.md"], capture_output=True).returncode != 0:
+        sys.exit("refusing to extract OpenEnded: PROTOCOL_pronunciation_frozen.md is not committed")
+    m = pd.read_csv("data/pron/oe_manifest.csv", dtype={"id": str})
+    return [(i, [(p, os.path.exists(p))]) for i, p in zip(m["id"], m["audio_path"])]
+
+
 def main(a):
-    name = "chen" if a.kind == "chen" else a.split
-    resp = chen_responses() if a.kind == "chen" else si_responses(a.split)
+    name = a.kind if a.kind in ("chen", "oe") else a.split
+    resp = chen_responses() if a.kind == "chen" else oe_responses() if a.kind == "oe" else si_responses(a.split)
     if a.limit:
         resp = resp[:a.limit]
     out = os.path.join(a.out, name); os.makedirs(out, exist_ok=True); os.makedirs("logs", exist_ok=True)
@@ -117,7 +124,7 @@ def main(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", choices=["si", "chen"], required=True)
+    ap.add_argument("--kind", choices=["si", "chen", "oe"], required=True)
     ap.add_argument("--split", choices=["train", "dev", "eval"])
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--model", default="microsoft/wavlm-large")
