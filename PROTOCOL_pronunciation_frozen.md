@@ -101,3 +101,9 @@ Primary metric Spearman; claim rule as sec. 6 with the speaker-cluster bootstrap
 
 ## Deviation log
 (none yet)
+
+## Results log
+- 2026-11-26, S&I (H1), `scripts/pron_fusion.py` -> `results/pron/si_fusion.json`. GOP extracted on 8,825 dev+eval files (0 failed),
+  aggregated to responses by phone count; stack fitted on the 876 dev responses that have all inputs (as in the audio protocol), scored once
+  on S&I eval (n=1200). Spearman / RMSE: reference T+W+F 0.741 / 0.494; headline T+W+F+P 0.743 / 0.492; W+F+P 0.705; T+F+P 0.721;
+  T+W+P 0.744; P alone 0.545 / 0.622. H1: +0.002 [-0.000, +0.005] (test-taker cluster bootstrap) -> comparable (null, as expected in sec. 1).
