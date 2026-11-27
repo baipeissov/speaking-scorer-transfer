@@ -28,6 +28,7 @@ __pycache__/
 !/src/**/
 !/src/**/*.py
 !/PROTOCOL_pronunciation_frozen.md
+!/PROTOCOL_wavlm_large_frozen.md
 !/PROTOCOL_l2arctic_frozen.md
 !/docs/
 /docs/*

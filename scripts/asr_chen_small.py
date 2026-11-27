@@ -17,6 +17,7 @@ def main():
     ap.add_argument("--manifest", default=os.path.join(ROOT, "data/chen_manifest.csv"))
     ap.add_argument("--out", default=os.path.join(ROOT, "data/asr_chen_small.csv"))
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--model", default="small")
     a = ap.parse_args()
 
     rows = list(csv.DictReader(open(a.manifest)))
@@ -29,7 +30,7 @@ def main():
         raise SystemExit(f"{len(missing)} audio files not found (first: {missing[0]}); fix audio_path in the manifest")
     print(f"{len(rows)} recordings, {len(done)} done, {len(todo)} to do", flush=True)
 
-    model = WhisperModel("small", device="cpu", compute_type="int8")
+    model = WhisperModel(a.model, device="cpu", compute_type="int8")
     new = not os.path.exists(a.out)
     f = open(a.out, "a", newline="")
     w = csv.writer(f)
