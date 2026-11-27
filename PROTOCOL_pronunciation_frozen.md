@@ -117,3 +117,6 @@ Primary metric Spearman; claim rule as sec. 6 with the speaker-cluster bootstrap
   R1 T+W+F 0.820 [0.669, 0.901] vs T+W+F+P 0.764 [0.561, 0.884]: -0.056 [-0.159, +0.003] -> comparable (H2 not supported).
   R2 P alone 0.627 [0.381, 0.791] vs Qwen 0.799: -0.172 [-0.325, -0.055] -> worse.
   R3 T+P 0.769 [0.564, 0.890] vs Qwen: -0.030 [-0.081, +0.008] -> comparable.
+- 2026-11-28, OpenEnded per dimension (secondary, sec. 2b) -> `results/pron/oe_per_dim.json`, speaker bootstrap. Matching so762 head vs
+  S&I audio head W: Accuracy 0.307 [0.234, 0.376] vs 0.547; Fluency 0.607 [0.554, 0.657] vs 0.663; Prosody 0.170 [0.093, 0.245] vs 0.466.
+  The read-speech pronunciation heads carry mostly a fluency signal on open responses; their accuracy/prosody heads transfer weakly.
