@@ -26,3 +26,10 @@ No phone-level detection metrics (our G2P inventory differs from the ARPAbet ann
 (none yet)
 
 ## Results log
+- 2026-11-28, `scripts/l2arctic_check.py` -> `results/pron/l2arctic.json`. 3,599 annotated utterances, 24 speakers, 0 extraction failures,
+  mean PER 0.156. Deviation (procedural only): Safari auto-unpacked the outer archive, so speaker zips were taken from that folder.
+  1. Primary: Spearman(gop_mean, PER) = -0.324 [-0.429, -0.198] (speaker bootstrap) -> expected sign; meets the stated rho <= -0.3 at the
+     point estimate, the CI upper end does not.
+  2. P_accuracy head vs PER: -0.271 [-0.386, -0.137]. Speaker level (n=24): -0.535.
+  3. By L1 (mean PER / mean gop_mean): Vietnamese 0.242/-0.536 (most errors, lowest GOP), Spanish 0.170/-0.295, Mandarin 0.165/-0.337,
+     Hindi 0.147/-0.189, Arabic 0.112/-0.317, Korean 0.099/-0.226.
