@@ -76,7 +76,8 @@ def scan(root, pattern):
     return matched, unmatched
 
 
-def build(root, out, pattern=DEFAULT_PATTERN, min_dur=10.0, copy=False, allow_unmatched=False, expected_per_speaker=4):
+def build(root, out, pattern=DEFAULT_PATTERN, min_dur=10.0, copy=False, allow_unmatched=False, expected_per_speaker=4,
+          level_conflict="stop"):
     if inside(out, repo_root()):
         raise SystemExit(f"--out {out} is inside the repository; ICNALE outputs must stay outside git.")
     matched, unmatched = scan(root, pattern)
@@ -91,7 +92,7 @@ def build(root, out, pattern=DEFAULT_PATTERN, min_dur=10.0, copy=False, allow_un
                          "Fix --pattern or pass --allow-unmatched.")
 
     rows, key_rows, spk_level, spk_country = [], [], {}, {}
-    seen = set()
+    seen, conflicts = set(), set()
     for full, stem, ext, g in matched:
         spk_key = f"{g['country']}_{g['num']}"
         sid = neutral_id(spk_key, "S")
@@ -99,9 +100,13 @@ def build(root, out, pattern=DEFAULT_PATTERN, min_dur=10.0, copy=False, allow_un
         if rid in seen:
             raise SystemExit(f"Duplicate recording {rid} ({stem}); check the pattern.")
         seen.add(rid)
-        if sid in spk_level and spk_level[sid] != g["level"]:
-            raise SystemExit(f"Speaker {spk_key} has two levels ({spk_level[sid]}, {g['level']}); check the pattern.")
-        spk_level[sid], spk_country[sid] = g["level"], g["country"]
+        if sid in spk_level and spk_level[sid] not in (g["level"], "CONFLICT"):
+            if level_conflict == "stop":
+                raise SystemExit(f"Speaker {spk_key} has two levels in its file names; check the pattern, "
+                                 "or pass --level-conflict flag to mark such speakers CONFLICT in labels/levels.csv.")
+            conflicts.add(sid)
+        spk_level[sid] = "CONFLICT" if sid in conflicts else g["level"]
+        spk_country[sid] = g["country"]
 
         dst = os.path.join(out, "audio", rid + ext)
         if os.path.lexists(dst):
@@ -120,11 +125,13 @@ def build(root, out, pattern=DEFAULT_PATTERN, min_dur=10.0, copy=False, allow_un
     rows.sort(key=lambda r: r["recording_id"])
     write_csv(os.path.join(out, "manifest.csv"), rows)
     write_csv(os.path.join(out, "labels", "key.csv"), sorted(key_rows, key=lambda r: r["recording_id"]))
-    levels = [{"speaker_id": s, "level": lv, "level_code": LEVEL_CODE.get(lv, ""), "is_native": int(lv not in LEVEL_CODE)}
-              for s, lv in sorted(spk_level.items())]
+    levels = [{"speaker_id": s, "level": lv, "level_code": LEVEL_CODE.get(lv, ""),
+               "is_native": int(lv != "CONFLICT" and lv not in LEVEL_CODE)} for s, lv in sorted(spk_level.items())]
     write_csv(os.path.join(out, "labels", "levels.csv"), levels)
 
     summary = summarise(rows, min_dur, expected_per_speaker)
+    if conflicts:
+        summary += f"speakers whose file names carry two different levels (level=CONFLICT in labels/levels.csv): {len(conflicts)}\n"
     with open(os.path.join(out, "summary.txt"), "w") as fh:
         fh.write(summary)
     with open(os.path.join(out, "labels", "summary_levels.txt"), "w") as fh:
@@ -184,9 +191,11 @@ def main(argv=None):
     ap.add_argument("--expected", type=int, default=4, help="expected recordings per speaker")
     ap.add_argument("--copy", action="store_true", help="copy audio instead of symlinking")
     ap.add_argument("--allow-unmatched", action="store_true")
+    ap.add_argument("--level-conflict", choices=["stop", "flag"], default="stop",
+                    help="speaker with two levels across files: stop (default) or mark level=CONFLICT and go on")
     a = ap.parse_args(argv)
     _, _, summary = build(os.path.expanduser(a.root), os.path.expanduser(a.out), a.pattern, a.min_dur, a.copy,
-                          a.allow_unmatched, a.expected)
+                          a.allow_unmatched, a.expected, a.level_conflict)
     sys.stdout.write(summary)
     print(f"labels written to {os.path.join(a.out, 'labels')} (do not open before all predictions exist, except summary_levels.txt)")
 
