@@ -13,8 +13,14 @@ interviewer speech must not be analysed (so Spoken Dialogue is OUT of scope); ci
   independent samples; all bootstraps resample speakers.
 - Incomplete data (rule fixed before freezing): main analysis = mean over the speaker's available, usable recordings (at least 1);
   sensitivity = only speakers with all 4 usable recordings. "Unusable" = file missing, unreadable, or under 10 s of audio; decided from the
-  file list and audio metadata only, before any model output. The number of speakers with fewer than 4 usable recordings is counted from the
-  file list and written here before freezing: [TO FILL].
+  file list and audio metadata only, before any model output. Counted from the file list (Daniyal, 2026-11-28, no model output): 4,400 mp3,
+  1,100 speakers (950 learners + 150 ENS), every speaker has exactly 4 usable recordings (PTJ1, PTJ2, SMK1, SMK2), so speakers with
+  fewer than 4 = 0 and the sensitivity analysis equals the main one (reported as such). Duration 36-70 s, median 60 s, total 73 h.
+  13 exact duplicate CHN files ("(1)" copies) removed before the manifest.
+- Corpus label conflict: TWN_080 and TWN_090 carry a different level in PTJ2 than in their other three files (audio and v2.1
+  transcripts alike; probably swapped ids). Decision (made before any model output): both speakers are EXCLUDED from all analyses
+  (948 learners). Majority vote or swapping would assume which recording belongs to whom, which cannot be verified without listening.
+- Native speakers (ENS, 150) have no learner level: scored and reported descriptively only (mean prediction vs learner levels).
 - Blinding: predictions are produced from a recording list WITHOUT the level column. Levels are joined to the predictions only at the
   evaluation step, after all predictions for the run are written.
 - Audio transcribed with the same faster-whisper small settings as Chen (frozen in PROTOCOL_chen_frozen.md); audio features: same WavLM-base-plus
