@@ -28,8 +28,11 @@ interviewer speech must not be analysed (so Spoken Dialogue is OUT of scope); ci
   Secondary (descriptive): Spearman with the level within the 380 speakers with an external test vs the 568 without; Spearman with
   the TOEIC score among the 237 (TOEIC L&R measures listening/reading, not speaking - stated as such).
   Limitation: the source of the level differs by country, so country and label source are confounded.
-- Recording channel: recorded by telephone through an answering system (narrowband); PAK_090-100 recorded differently
-  [details pending]. Audio, fluency and GOP features were all developed on wideband audio, so a channel effect is expected; reported
+- Recording channel (ICNALE site): SM was recorded by telephone on an answering machine (ICNALE Automatic Speech Collection System).
+  Exception: PAK_090-100 (11 speakers) recorded in a computer room supervised by a local researcher (PAK_001-050 were also lab
+  recordings originally but were replaced by telephone recordings in v1.1). Effective bandwidth is measured label-free on ALL files
+  (energy share above 4 kHz from the spectrum; no listening), before any model output: [TO FILL]. Pre-specified: main analysis on all
+  948 learners; sensitivity without PAK_090-100; per-channel results descriptive. Audio, fluency and GOP features were all developed on wideband audio, so a channel effect is expected; reported
   as a limitation, per-channel results descriptive. Speech morphing: not mentioned for SM on the site; Ishikawa asked [pending].
 - Native speakers (ENS, 150) have no learner level: scored and reported descriptively only (mean prediction vs learner levels).
 - Blinding: predictions are produced from a recording list WITHOUT the level column. Levels are joined to the predictions only at the
