@@ -283,6 +283,10 @@ construct differs from S\&I (delivery-focused analytic scores rather than holist
 [0.38, 0.50]; the S\&I-fitted audio+fluency stack $0.664$ [0.609, 0.714], and adding pronunciation raises it to $0.679$ [0.627, 0.726]
 ($+0.015$ [$+0.009$, $+0.023$], better). Descriptively, the S\&I audio head alone already reaches $0.682$, so on this data the
 S\&I-fitted fluency weights add nothing. The text scorer on OpenEnded is still to be run.
+Replacing the encoder with WavLM-large (same 60\,s statistics, head and training; protocol frozen before extraction) improves the audio
+score on S\&I eval ($0.707\to0.729$, $+0.022$ [$+0.007$, $+0.037$], test takers resampled) and on OpenEnded ($0.682\to0.700$,
+$+0.018$ [$+0.001$, $+0.035$]); the OpenEnded audio+fluency+pronunciation stack ($0.679\to0.691$) and all Chen comparisons
+(audio alone $0.50\to0.56$; text+audio+fluency $0.820\to0.729$) are not distinguishable.
 
 \paragraph{A small jointly trained network transfers once it has enough data.}
 We also trained one small network from scratch on S\&I: learned weights over the WavLM layer statistics plus a fluency tower, fused by an MLP
@@ -325,7 +329,7 @@ conditions differ. Two Chen recordings were truncated at 900 tokens.
 comparability; our mapping extrapolates, and the choice of alignment is an assumption bounded by the A/B sensitivity rows.
 \item We did not run a robustness check with a larger ASR model: the Whisper large-v3-turbo transcripts we had contained
 decoding loops in 17 of 45 recordings, so the comparison would not have been clean.
-\item The audio and fluency models in Section~\ref{sec:why} use a frozen WavLM-base-plus encoder (not the large model), at most 60\,s of audio per
+\item The audio and fluency models in Section~\ref{sec:why} use a frozen WavLM encoder (base-plus; large only in the comparison above), at most 60\,s of audio per
 response and 3{,}000 training responses; stronger encoders or fine-tuning might behave differently. The Chen recordings include the examiner's voice, which neither the voice-activity detector nor
 the ASR separates from the candidate, so the text scorer also reads the examiner's questions. All 45 ASR transcripts contain question marks
 and examiner formulas (e.g.\ ``let's talk about\ldots''); a crude filter that drops sentences containing a question mark or such a formula removes
