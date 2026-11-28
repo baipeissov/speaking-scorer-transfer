@@ -335,7 +335,7 @@ the ASR separates from the candidate, so the text scorer also reads the examiner
 and examiner formulas (e.g.\ ``let's talk about\ldots''); a crude filter that drops sentences containing a question mark or such a formula removes
 21\% of the words on average, 32\% at band 5.0 and 13\% at band 8.0, because weaker candidates speak less per examiner turn. This makes
 length and examiner share partly confounded with the band (Spearman between the examiner-phrase rate and the band is $-0.69$) and may flatter all
-Chen results; we have not yet rescored the filtered transcripts.
+Chen results. Rescoring the filtered transcripts (post hoc) gives Spearman $0.828$ [0.669, 0.915] (vs.\ 0.799) and mapping-A RMSE $0.67$ (bias $-0.08$), so the examiner's speech does not explain the transferred ranking.
 \item The BERT, fluency and per-part analyses were added after the text scorer's Chen results were known and are descriptive.
 The zero-shot LLM baseline is a small local model and should not be read as a statement about larger LLM graders.
 \end{itemize}

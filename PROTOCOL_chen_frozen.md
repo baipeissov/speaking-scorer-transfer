@@ -104,3 +104,8 @@ must be logged at the bottom with date and reason. The model, mapping and metric
   official IELTS-CEFR bands (ielts.org: B1 4.0-5.0, B2 5.5-6.5, C1 7.0-8.0), integer = start of level, IELTS = 1.5*s - 0.5, no CES.
   Qwen raw: RMSE 0.81, bias +0.32, within +-0.5 56%, within +-1 93% (A stays the main mapping; D is a sensitivity row). Both descriptive;
   primary Spearman unchanged. `scripts/mapping_d.py` -> `results/posthoc/mapD_bertparts_chen.json`.
+- 2026-11-28 (post hoc, sensitivity): Qwen rescored on Chen transcripts with examiner sentences removed (crude filter: sentences with a
+  question mark or examiner formula; `data/asr_chen_small_noexam.csv`), same adapter, prompt, truncation; private Kaggle notebook
+  `oe-r3-chen-noexam` (cell `docs/kaggle/rescore_noexam_cell.py`; bitsandbytes reinstalled, Kaggle image no longer ships it).
+  n=45: Spearman 0.828 [0.669, 0.915] (main run 0.799); mapping A: RMSE 0.672, bias -0.079, within +-0.5 68.9%, within +-1 95.6%.
+  By band bias: 5.0 +0.32, 5.5 +0.50, 6.0 -0.07, 6.5 +0.13, 7.0 -0.72, 7.5 -0.69, 8.0 -1.10. Examiner speech did not inflate the ranking.
