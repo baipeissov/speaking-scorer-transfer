@@ -120,3 +120,8 @@ Primary metric Spearman; claim rule as sec. 6 with the speaker-cluster bootstrap
 - 2026-11-28, OpenEnded per dimension (secondary, sec. 2b) -> `results/pron/oe_per_dim.json`, speaker bootstrap. Matching so762 head vs
   S&I audio head W: Accuracy 0.307 [0.234, 0.376] vs 0.547; Fluency 0.607 [0.554, 0.657] vs 0.663; Prosody 0.170 [0.093, 0.245] vs 0.466.
   The read-speech pronunciation heads carry mostly a fluency signal on open responses; their accuracy/prosody heads transfer weakly.
+- 2026-11-28, OpenEnded R3 (sec. 7b), `scripts/oe_r3.py` -> `results/pron/oe_r3.json`. T = Qwen on OE small-ASR, private Kaggle notebook
+  `oe-r3-chen-noexam`, blind manifest (score column = 0 placeholder); n=1000, 250 speakers, scored once.
+  R3 T+W+F 0.658 [0.605, 0.707] vs T+W+F+P 0.673 [0.622, 0.720]: +0.015 [+0.011, +0.019] -> better.
+  Descriptive: Qwen alone 0.579 [0.520, 0.633], below the no-text stack W+F+P 0.679 (-0.100 [-0.147, -0.052]); adding text to W+F+P
+  does not raise it (0.673). On this delivery-rated set the text scorer transfers worse than audio, unlike Chen.

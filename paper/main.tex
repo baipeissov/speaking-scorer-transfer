@@ -282,7 +282,7 @@ accuracy, fluency and prosody by three raters; the target is the mean of the thr
 construct differs from S\&I (delivery-focused analytic scores rather than holistic proficiency). Pronunciation alone reaches $\rho=0.44$
 [0.38, 0.50]; the S\&I-fitted audio+fluency stack $0.664$ [0.609, 0.714], and adding pronunciation raises it to $0.679$ [0.627, 0.726]
 ($+0.015$ [$+0.009$, $+0.023$], better). Descriptively, the S\&I audio head alone already reaches $0.682$, so on this data the
-S\&I-fitted fluency weights add nothing. The text scorer on OpenEnded is still to be run.
+S\&I-fitted fluency weights add nothing. The text scorer transfers less well here: Qwen alone reaches $0.579$ [0.520, 0.633], below the audio+fluency+pronunciation stack ($-0.100$ [$-0.147$, $-0.052$]); in the pre-registered headline stack, pronunciation again adds a small, reliable gain (text+audio+fluency $0.658$ vs.\ $+$pronunciation $0.673$, $+0.015$ [$+0.011$, $+0.019$]), but the text score adds nothing to the audio-only stack. OpenEnded rates delivery (accuracy, fluency, prosody), not content, which fits this pattern.
 Replacing the encoder with WavLM-large (same 60\,s statistics, head and training; protocol frozen before extraction) improves the audio
 score on S\&I eval ($0.707\to0.729$, $+0.022$ [$+0.007$, $+0.037$], test takers resampled) and on OpenEnded ($0.682\to0.700$,
 $+0.018$ [$+0.001$, $+0.035$]); the OpenEnded audio+fluency+pronunciation stack ($0.679\to0.691$) and all Chen comparisons
@@ -346,7 +346,7 @@ part-level ranking, but its absolute scores are compressed and depend on the ass
 that ranking is not just length: a BERT baseline that mostly tracks length transfers much worse. Adding audio helps in domain but
 not on IELTS, where pause and fluency features carry the transferable signal, and no combination is distinguishable from the text scorer
 at $n=45$. On a larger second test set (OpenEnded, $n=1000$), the S\&I audio model ranks speakers with $\rho\approx0.68$ and pronunciation
-features add a small, reliable gain. Future work includes ICNALE as a further test set, a larger
+features add a small, reliable gain, while the text scorer transfers less well (0.58), as expected for delivery-focused ratings. Future work includes ICNALE as a further test set, a larger
 speech encoder and confirmed IELTS labels.
 
 \section*{Data handling and licence}
