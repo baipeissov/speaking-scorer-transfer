@@ -20,6 +20,17 @@ interviewer speech must not be analysed (so Spoken Dialogue is OUT of scope); ci
 - Corpus label conflict: TWN_080 and TWN_090 carry a different level in PTJ2 than in their other three files (audio and v2.1
   transcripts alike; probably swapped ids). Decision (made before any model output): both speakers are EXCLUDED from all analyses
   (948 learners). Majority vote or swapping would assume which recording belongs to whom, which cannot be verified without listening.
+- Label source (checked by Daniyal 2026-11-28 in ICNALE_Survey_202603.xlsx, before any model output): there is no TOEIC Speaking
+  column. "Proficiency Test + Score" gives an unspecified "TOEIC" (on the site's conversion formulas this is the L&R scale, max 990) for
+  237/948 learners, any external test for 380/948; the other 568 (60%) presumably have a level from the VST vocabulary test only.
+  Coverage depends on country (JPN: all have a test; PAK/PHL/SIN/THA: almost none).
+  Decision: primary label = the CEFR-type level from the file names (only label available for all speakers).
+  Secondary (descriptive): Spearman with the level within the 380 speakers with an external test vs the 568 without; Spearman with
+  the TOEIC score among the 237 (TOEIC L&R measures listening/reading, not speaking - stated as such).
+  Limitation: the source of the level differs by country, so country and label source are confounded.
+- Recording channel: recorded by telephone through an answering system (narrowband); PAK_090-100 recorded differently
+  [details pending]. Audio, fluency and GOP features were all developed on wideband audio, so a channel effect is expected; reported
+  as a limitation, per-channel results descriptive. Speech morphing: not mentioned for SM on the site; Ishikawa asked [pending].
 - Native speakers (ENS, 150) have no learner level: scored and reported descriptively only (mean prediction vs learner levels).
 - Blinding: predictions are produced from a recording list WITHOUT the level column. Levels are joined to the predictions only at the
   evaluation step, after all predictions for the run are written.
