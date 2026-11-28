@@ -58,3 +58,15 @@ def test_output_inside_repo_is_refused(corpus):
     root, _ = corpus
     with pytest.raises(SystemExit):
         im.build(str(root), os.path.join(im.repo_root(), "data", "icnale"))
+
+
+def test_level_conflict_stops_or_is_flagged(corpus, tmp_path):
+    root, out = corpus
+    os.remove(root / "SM_JPN_SMK1_001_B1_2.wav")
+    make(root, "SM_JPN_SMK1_001_B2_0", 60)
+    with pytest.raises(SystemExit):
+        im.build(str(root), str(out))
+    _, levels, summary = im.build(str(root), str(tmp_path / "out3"), level_conflict="flag")
+    lv = [r for r in levels if r["level"] == "CONFLICT"]
+    assert len(lv) == 1 and lv[0]["is_native"] == 0 and lv[0]["level_code"] == ""
+    assert "two different levels" in summary and "B2_0" not in summary
