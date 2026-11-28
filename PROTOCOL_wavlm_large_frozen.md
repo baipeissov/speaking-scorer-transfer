@@ -27,3 +27,8 @@ sensitivity check of R3. No model choice depends on it.
 (none yet)
 
 ## Results log
+- 2026-11-28, `scripts/large_eval.py` -> `results/audio/large_runs.json`. Extraction and head training as frozen (dev best 0.738/0.735/0.738).
+  L1 S&I eval (n=1200): base-plus 0.707 vs large 0.729, +0.022 [+0.007, +0.037] (test-taker bootstrap) -> better.
+  L2 OpenEnded (n=1000, speaker bootstrap): W 0.682 vs 0.700, +0.018 [+0.001, +0.035] -> better; W+F+P 0.679 vs 0.691, +0.012 [-0.005, +0.029] -> comparable.
+  L3 Chen (n=45): W 0.502 vs 0.564, +0.063 [-0.010, +0.155] -> comparable; T+W+F 0.820 vs 0.729, -0.090 [-0.234, +0.010] -> comparable.
+  Expectation (small in-domain gain, comparable out of domain) met in domain; OpenEnded audio-alone gain slightly beyond expectation.
