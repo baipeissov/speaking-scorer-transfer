@@ -274,7 +274,7 @@ pronunciation-oriented labels), but it shows the audio representation carries pr
 \paragraph{Pronunciation features and a larger second test set.}
 Under a separate protocol frozen before any feature was extracted, we added a pronunciation tower: alignment-free goodness-of-pronunciation
 statistics from a frozen phone recogniser (wav2vec2 trained on eSpeak phones), mapped by heads trained on speechocean762 to accuracy, fluency,
-prosody and total scores (test Pearson 0.69--0.74). The four outputs enter the same S\&I-dev ridge stack. On S\&I eval they add nothing
+prosody and total scores (test Pearson 0.69--0.74). As a check that these statistics measure pronunciation, on the 3,599 hand-annotated L2-ARCTIC utterances \cite{zhao18_l2arctic} (24 speakers, six L1s) the mean GOP falls as the annotated phone error rate rises ($\rho=-0.32$ [$-0.43$, $-0.20$], speakers resampled; $-0.53$ across speaker means). The four outputs enter the same S\&I-dev ridge stack. On S\&I eval they add nothing
 ($0.743$ vs.\ $0.741$, $+0.002$ [$-0.000$, $+0.005$], test takers resampled). On Chen they do not help either (text+audio+fluency $0.820$ vs.\
 $+$pronunciation $0.764$, $-0.056$ [$-0.159$, $+0.003$]; pronunciation alone $0.63$, worse than the LLM). As a larger out-of-domain test we
 used the human-rated test split of OpenEnded \cite{openended26}: 1,000 open-response answers from 250 Mandarin-L1 speakers, scored 1--5 for
