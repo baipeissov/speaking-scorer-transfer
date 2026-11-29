@@ -78,3 +78,12 @@ Purpose: separate channel loss from format transfer on ICNALE. No ICNALE choice 
 (none yet)
 
 ## Results log
+
+### 2026-11-29: S&I channel check (scripts/channel_check.py; n=1200, 300 test takers; diff = telephone - clean, test-taker bootstrap)
+| Model | Clean | Telephone | Diff [95% CI] |
+|---|---|---|---|
+| W (large60) | 0.729 | 0.722 | -0.007 [-0.017, +0.004] |
+| P | 0.545 | 0.489 | -0.056 [-0.088, -0.025] |
+| W+F+P | 0.727 | 0.721 | -0.007 [-0.016, +0.003] |
+| T+W+F+P | 0.754 | 0.752 | -0.002 [-0.005, +0.002] |
+Reading: telephone band costs P (GOP) clearly; W and the stacks are essentially unaffected. ICNALE drops in W/stacks are therefore not explained by channel alone; P drops may be.
