@@ -31,7 +31,14 @@ interviewer speech must not be analysed (so Spoken Dialogue is OUT of scope); ci
 - Recording channel (ICNALE site): SM was recorded by telephone on an answering machine (ICNALE Automatic Speech Collection System).
   Exception: PAK_090-100 (11 speakers) recorded in a computer room supervised by a local researcher (PAK_001-050 were also lab
   recordings originally but were replaced by telephone recordings in v1.1). Effective bandwidth is measured label-free on ALL files
-  (energy share above 4 kHz from the spectrum; no listening), before any model output: [TO FILL]. Pre-specified: main analysis on all
+  (energy share above 4 kHz from the spectrum; no listening), before any model output. Result (Daniyal, 2026-11-28): all 4,400 files
+  44.1 kHz mono MP3 (LAME, 32-39 kbit/s); encoder lowpass 8.3 kHz (3,398), 5.5 kHz (1,000), 15.6 kHz (2). Effective band is
+  telephone: outside PAK_090-100, median energy share above 4 kHz 2e-6 (-57 dB), <0.1% for 68% of files, 99.9% of energy below 2.7 kHz.
+  PAK_090-100: median 0.0047 (-23 dB), 99.9% below 4.8 kHz (wider). Bandwidth differs by country (TWN, IDN, HKG, PAK narrower;
+  JPN, ENS wider), so channel is confounded with country and with label source.
+  Limitation (paper): ICNALE-SM is mostly narrowband telephone speech; WavLM, fluency (VAD) and GOP features were developed on
+  wideband audio, so absolute feature values shift; channel differs by country. Expectation stated in advance: audio and GOP
+  towers transfer worse here than on OpenEnded; the text tower is affected only through ASR errors. Pre-specified: main analysis on all
   948 learners; sensitivity without PAK_090-100; per-channel results descriptive. Audio, fluency and GOP features were all developed on wideband audio, so a channel effect is expected; reported
   as a limitation, per-channel results descriptive. Speech morphing: not mentioned for SM on the site; Ishikawa asked [pending].
 - Native speakers (ENS, 150) have no learner level: scored and reported descriptively only (mean prediction vs learner levels).
