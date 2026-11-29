@@ -81,7 +81,7 @@ def main(a):
     fd = os.path.join(a.feats, name)
     have = {x[:-4] for x in os.listdir(fd) if x.endswith(".npz")} if os.path.isdir(fd) else set()
     ids = [i for i in resp if i in have] if a.kind == "si" else list(resp)
-    out = f"data/fluency_{name}.csv"
+    out = f"data/fluency_{name}{os.environ.get('FLU_SUFFIX', '')}.csv"
     done = set(pd.read_csv(out, usecols=["id"], dtype={"id": str})["id"]) if os.path.exists(out) else set()
     rows = []
     for k, i in enumerate(ids):
