@@ -1,7 +1,8 @@
 #!/bin/bash
 # ICNALE overnight features (PROTOCOL_icnale_frozen.md). WavLM-large, then ASR (sequential: in parallel they starve each other); then fluency + GOP.
 cd "$(dirname "$0")/.."; PY=.venv/bin/python
-$PY scripts/extract_wavlm.py --kind icnale --model microsoft/wavlm-large --cap 60 --out data/audio_feats/large_cap60
+# restart every 300 files: MPS memory grows over a long run and fills swap (2026-12-01 overnight stall)
+for L in $(seq 300 300 4200) 4400; do $PY scripts/extract_wavlm.py --kind icnale --model microsoft/wavlm-large --cap 60 --out data/audio_feats/large_cap60 --limit $L; done
 echo WAVLM_DONE $(date)
 $PY scripts/asr_chen_small.py --manifest ~/icnale/asr_manifest.csv --out ~/icnale/asr_icnale_small.csv > logs/icnale_asr.log 2>&1
 echo ASR_DONE $(date)
