@@ -81,4 +81,14 @@ Results log before Alem runs O1-O4.
 (none yet)
 
 ## Results log
-(empty)
+- 2026-12-02, O0 (`scripts/open_model/train_open.py` -> ~/open-model/results/o0.json; run after the freeze commit b2fd374).
+  Split: A_fit 1740 utt / 87 spk, A_es 260 / 13, B 500 / 25, test 2500 / 125. W head A_es Spearman (total) 0.835-0.838.
+  Stack coefficients for total (standardised W, F, P): 0.559, 0.114, 0.291.
+  O0 total, primary W+F+P: Spearman 0.727 (speaker bootstrap 95% CI 0.672-0.769), Pearson 0.711. Above the 0.60 stop rule; slightly
+  below the expected 0.7-0.8 range's middle. Variants (Spearman): W 0.733, F 0.439, P 0.616, W+F 0.729.
+  Primary per target: accuracy 0.685, fluency 0.798, prosodic 0.791. OM-z vs total 0.736 (0.682-0.778).
+  Descriptive: P tower with prompt-text canonical phones 0.681 vs ASR-transcript 0.616.
+  2 of 5000 so762 transcripts empty -> GOP NaN -> median-imputed (as frozen).
+- Package `open_model_v1.tar.gz` SHA-256 0747dd790cc4c26ed2204bb04c08ccbd448348e2b838921d20cf4480d49d5bbd
+  (model file open_model_v1.pkl 8b8f28c3a77fc9b0c5866eda8a19c896df3bc89c47478d0376ca6f4a2e4f6e18). predict_open.py rerun from audio on
+  so762 test reproduces the training-time predictions (max diff 0; with fresh WavLM extraction 1e-6). Handed to Alem for O1-O4.
