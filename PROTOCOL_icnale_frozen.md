@@ -75,7 +75,10 @@ Purpose: separate channel loss from format transfer on ICNALE. No ICNALE choice 
 - Audio must be obtained by Alemger directly from ICNALE (no redistribution between team members).
 
 ## Deviation log
-(none yet)
+- 2026-12-01: ICNALE ASR run with mlx-whisper `whisper-small-mlx` on the Apple GPU (greedy decoding, language en,
+  condition_on_previous_text=False) instead of faster-whisper small beam 5 on CPU. Reason: time only (73 h of audio, CPU about
+  3x real time = 20-27 h). Same Whisper-small weights; greedy instead of beam 5 is a known small accuracy cost. Decided before any
+  ICNALE model output (only WavLM features existed; no transcript, prediction or label viewed).
 
 ## Results log
 
