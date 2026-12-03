@@ -288,6 +288,21 @@ score on S\&I eval ($0.707\to0.729$, $+0.022$ [$+0.007$, $+0.037$], test takers 
 $+0.018$ [$+0.001$, $+0.035$]); the OpenEnded audio+fluency+pronunciation stack ($0.679\to0.691$) and all Chen comparisons
 (audio alone $0.50\to0.56$; text+audio+fluency $0.820\to0.729$) are not distinguishable.
 
+\paragraph{ICNALE: a third test set with test-based levels.}
+Under a protocol frozen before any feature was extracted, we scored the ICNALE Spoken Monologue module \cite{ishikawa23_icnale}: 948 Asian
+learners (two speakers with conflicting level labels excluded), four 60\,s monologues each (two topics, two attempts), recorded over a
+telephone line. The label is a CEFR-type level per speaker (A2, B1\_1, B1\_2, B2+) derived from tests, not from speaking raters; the speaker score
+is the mean of the four recording predictions and speakers are resampled. All models and stacks are the S\&I-fitted ones (audio = WavLM-large);
+ASR ran with the same Whisper-small weights on Apple-GPU greedy decoding (a logged deviation, decided before any output). The headline stack
+reaches $\rho=0.386$ [0.331, 0.435] (Kendall $\tau_b=0.30$), the text scorer $0.379$, audio alone $0.379$, audio+fluency+pronunciation $0.364$:
+all comparable to the text scorer; pronunciation alone is worse ($0.26$). Mean predictions rise monotonically with level (A2 3.10, B1\_1 3.24,
+B1\_2 3.73, B2+ 3.90) and native speakers score higher (4.97). One recording ranks almost as well as four ($0.375$). The correlation varies by
+country (Japan 0.45, Korea 0.44, Pakistan 0.07, Philippines 0.01), where the source of the level also differs (an external test for most
+Japanese learners, a vocabulary test only for most Pakistani and Filipino learners), so country, label source and channel are confounded.
+To separate the channel, we passed S\&I eval audio through a simulated telephone band (300--3400\,Hz): the audio model and the stacks
+are unaffected ($-0.002$ to $-0.007$, intervals include 0), only the pronunciation scores drop ($0.545\to0.489$, $-0.056$ [$-0.088$, $-0.025$]).
+The low ICNALE values therefore reflect the coarse, test-derived labels and the narrow level range more than the telephone channel.
+
 \paragraph{A small jointly trained network transfers once it has enough data.}
 We also trained one small network from scratch on S\&I: learned weights over the WavLM layer statistics plus a fluency tower, fused by an MLP
 that outputs a distribution over the eight score levels. Its configuration was frozen before Chen was scored (a transcript-embedding tower was
@@ -346,8 +361,7 @@ part-level ranking, but its absolute scores are compressed and depend on the ass
 that ranking is not just length: a BERT baseline that mostly tracks length transfers much worse. Adding audio helps in domain but
 not on IELTS, where pause and fluency features carry the transferable signal, and no combination is distinguishable from the text scorer
 at $n=45$. On a larger second test set (OpenEnded, $n=1000$), the S\&I audio model ranks speakers with $\rho\approx0.68$ and pronunciation
-features add a small, reliable gain, while the text scorer transfers less well (0.58), as expected for delivery-focused ratings. Future work includes ICNALE as a further test set, a larger
-speech encoder and confirmed IELTS labels.
+features add a small, reliable gain, while the text scorer transfers less well (0.58), as expected for delivery-focused ratings. On ICNALE ($n=948$), where levels come from tests rather than speaking raters, all models rank learners only weakly ($\rho\approx0.38$) but in the right order, and speech features add nothing beyond text; a simulated telephone channel costs only the pronunciation scores. Future work includes confirmed IELTS labels and rater-scored speech in further formats.
 
 \section*{Data handling and licence}
 S\&I data were used under the corpus licence for non-commercial research. Training and scoring on ASR transcripts ran in
