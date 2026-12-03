@@ -90,3 +90,17 @@ Purpose: separate channel loss from format transfer on ICNALE. No ICNALE choice 
 | W+F+P | 0.727 | 0.721 | -0.007 [-0.016, +0.003] |
 | T+W+F+P | 0.754 | 0.752 | -0.002 [-0.005, +0.002] |
 Reading: telephone band costs P (GOP) clearly; W and the stacks are essentially unaffected. ICNALE drops in W/stacks are therefore not explained by channel alone; P drops may be.
+
+### 2026-12-03: ICNALE main results (scripts/icnale_eval.py, run once; 948 learners, speaker bootstrap 2000)
+| Model | Spearman [95% CI] | Kendall tau-b | vs T |
+|---|---|---|---|
+| T (Qwen) | 0.379 [0.323, 0.428] | 0.289 | - |
+| W (large60) | 0.379 [0.326, 0.429] | 0.290 | +0.001, comparable |
+| P | 0.260 [0.201, 0.315] | 0.198 | -0.118, worse |
+| W+F+P | 0.364 [0.309, 0.415] | 0.278 | -0.015, comparable |
+| T+W+F | 0.376 [0.323, 0.426] | 0.288 | -0.002, comparable |
+| T+W+F+P (headline) | 0.386 [0.331, 0.435] | 0.296 | +0.008, comparable |
+Sensitivity without PAK_090-100 (n=937): unchanged (headline 0.385). Mean headline prediction by level A2 3.10, B1_1 3.24,
+B1_2 3.73, B2+ 3.90 (monotone); ENS 4.97. One recording (PTJ1) vs mean of 4: 0.375 vs 0.386. Attempt 2 - 1: +0.02;
+SMK - PTJ topic: -0.16. Per country (descriptive, headline): JPN 0.45, KOR 0.44, CHN 0.32, TWN 0.31, THA 0.22, SIN 0.20,
+IDN 0.17, HKG 0.16, PAK 0.07, PHL 0.01. Label-source split (external test vs VST only) pending the survey sheet (Daniyal).
