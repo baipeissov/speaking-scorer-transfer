@@ -103,4 +103,9 @@ Reading: telephone band costs P (GOP) clearly; W and the stacks are essentially 
 Sensitivity without PAK_090-100 (n=937): unchanged (headline 0.385). Mean headline prediction by level A2 3.10, B1_1 3.24,
 B1_2 3.73, B2+ 3.90 (monotone); ENS 4.97. One recording (PTJ1) vs mean of 4: 0.375 vs 0.386. Attempt 2 - 1: +0.02;
 SMK - PTJ topic: -0.16. Per country (descriptive, headline): JPN 0.45, KOR 0.44, CHN 0.32, TWN 0.31, THA 0.22, SIN 0.20,
-IDN 0.17, HKG 0.16, PAK 0.07, PHL 0.01. Label-source split (external test vs VST only) pending the survey sheet (Daniyal).
+IDN 0.17, HKG 0.16, PAK 0.07, PHL 0.01. Label-source split (pre-specified secondary; survey CSV from Daniyal 2026-12-03, scripts/icnale_label_source.py): rho with the
+level, external test (n=380) vs VST only (n=568): T 0.382 vs 0.453 (diff -0.07 [-0.18, 0.04]), W 0.410 vs 0.413, headline 0.405
+vs 0.446 (-0.04 [-0.15, 0.07]); no detectable difference. Sensitivity with CHN_068/084/099 (score, no test name) counted as tested
+(383/565): same. TOEIC (L&R, n=237): level vs TOEIC rho 0.96 (the level is essentially a TOEIC banding); headline vs TOEIC 0.41,
+vs level 0.39. Reading: the weak ICNALE transfer is not explained by VST-based levels. Within countries with both groups the
+direction is mixed (KOR 0.46 vs 0.20, TWN 0.39 vs 0.11, IDN -0.05 vs 0.45, CHN 0.30 vs 0.29; HKG tested undefined, one level).
