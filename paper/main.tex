@@ -319,6 +319,30 @@ on Chen (comparable). So the first failure was mostly too little training data, 
 Dev Spearman rose steadily with data (2,907: 0.738; 5,821: 0.744; 8,730: 0.751; 11,497: 0.753). With 45 recordings Chen cannot tell the
 network from the LLM, and the network alone remains below the hand-built fluency stack there (0.82).
 
+\paragraph{What open data buys.}
+A teammate trained a scorer on openly licensed data only (speechocean762 train, read speech, CC BY 4.0): the same WavLM-large statistics,
+fluency and pronunciation towers with a ridge stack, no S\&I data in training, selection or stacking. Its protocol, with the expectation
+($\rho$ 0.3--0.55, worse than the S\&I-trained audio+fluency+text stack everywhere), was frozen before training; extra comparisons were added
+before any test output. In domain it reaches $\rho=0.727$ on speechocean762 test. Out of domain (Table~\ref{tab:open}) it ranks every test set
+above chance but is worse than the S\&I-trained stack on all four, as expected. With the encoder held fixed, its audio tower trails the
+S\&I-trained audio head by 0.15--0.25, so most of the gap comes from the labelled data, not the encoder. The audio tower carries the open model;
+pronunciation and fluency add little. Unlike the S\&I-trained models, this model may be released, so it gives a reproducible lower bound.
+
+\begin{table}[t]
+\centering\small
+\caption{Open-data scorer vs the S\&I-trained text+audio+fluency stack (Spearman; paired bootstrap; units as in the main results).}\label{tab:open}
+\begin{tabular}{lrrrl}
+\toprule
+Test set & $n$ & Open [95\% CI] & S\&I T+W+F & Difference \\
+\midrule
+S\&I eval & 1200 & 0.45 [0.38, 0.52] & 0.75 & $-0.30$ [$-0.36$, $-0.24$] \\
+Chen & 45 & 0.39 [0.08, 0.62] & 0.73 & $-0.34$ [$-0.52$, $-0.17$] \\
+ICNALE (speakers) & 948 & 0.32 [0.27, 0.38] & 0.38 & $-0.05$ [$-0.09$, $-0.01$] \\
+OpenEnded & 1000 & 0.54 [0.47, 0.60] & 0.67 & $-0.14$ [$-0.18$, $-0.09$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion}
 A scorer trained on one test orders learners from another test about as well as it does in domain, at least in this small
 sample. What does not carry over is the level: the model pulls everyone towards the middle of its training range, and where
