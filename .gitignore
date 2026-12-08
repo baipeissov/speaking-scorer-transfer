@@ -40,3 +40,4 @@ __pycache__/
 !/docs/superpowers/specs/
 /docs/superpowers/specs/*
 !/docs/superpowers/specs/2026-11-11-icnale-protocol-DRAFT.md
+!/PROTOCOL_open_model_frozen.md
