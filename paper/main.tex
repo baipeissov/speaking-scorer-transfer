@@ -29,6 +29,10 @@ A frozen WavLM audio model helps in domain, where text plus audio beats text alo
 ($\rho=0.50$); pause and fluency features do ($\rho=0.74$). A small audio-and-fluency network trained from scratch on S\&I matches the LLM in domain
 ($\rho=0.73$ vs 0.71) and, with the LLM score, improves on it ($0.75$); on IELTS it reaches 0.68 alone and 0.80 stacked, but it needed all 11{,}497 training responses to do so (0.36 with 2{,}907).
 No combination is distinguishable from the text scorer on 45 recordings.
+On two larger test sets the picture holds in part: on OpenEnded ($n=1000$) audio transfers better than text, and on ICNALE ($n=948$,
+levels from tests rather than speaking raters) all models rank learners only weakly ($\rho\approx0.38$), whatever the source of the level.
+A scorer trained only on open read-speech data ranks every set above chance ($\rho$ 0.32--0.54) but is worse than the S\&I-trained models
+everywhere, mostly because of the training labels rather than the speech encoder.
 \end{abstract}
 
 \section{Introduction}
@@ -388,7 +392,7 @@ part-level ranking, but its absolute scores are compressed and depend on the ass
 that ranking is not just length: a BERT baseline that mostly tracks length transfers much worse. Adding audio helps in domain but
 not on IELTS, where pause and fluency features carry the transferable signal, and no combination is distinguishable from the text scorer
 at $n=45$. On a larger second test set (OpenEnded, $n=1000$), the S\&I audio model ranks speakers with $\rho\approx0.68$ and pronunciation
-features add a small, reliable gain, while the text scorer transfers less well (0.58), as expected for delivery-focused ratings. On ICNALE ($n=948$), where levels come from tests rather than speaking raters, all models rank learners only weakly ($\rho\approx0.38$) but in the right order, and speech features add nothing beyond text; a simulated telephone channel costs only the pronunciation scores. Future work includes confirmed IELTS labels and rater-scored speech in further formats.
+features add a small, reliable gain, while the text scorer transfers less well (0.58), as expected for delivery-focused ratings. On ICNALE ($n=948$), where levels come from tests rather than speaking raters, all models rank learners only weakly ($\rho\approx0.38$) but in the right order, and speech features add nothing beyond text; a simulated telephone channel costs only the pronunciation scores, and the label source does not explain the gap. A releasable scorer trained only on open read speech transfers above chance but clearly below the S\&I-trained models, so in-format spontaneous-speech labels remain the main ingredient. Future work includes confirmed IELTS labels and rater-scored speech in further formats.
 
 \section*{Data handling and licence}
 S\&I data were used under the corpus licence for non-commercial research. Training and scoring on ASR transcripts ran in
