@@ -7,32 +7,26 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{doi}
-\title{Does a Speaking Scorer Trained on Speak \& Improve Transfer to IELTS-Style Learner Speech?}
+\title{Does a Speaking Scorer Trained on Speak \& Improve Transfer to Other Test Formats? IELTS-Style, OpenEnded and ICNALE Speech}
 \author{Alemger Baipeissov \\ Nazarbayev Intellectual School, Almaty, Kazakhstan \\ \texttt{loossj44@gmail.com}}
-\date{Draft, 9 November 2026}
+\date{Draft, 9 December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Automated speaking assessment systems are usually tested on data from the same exam they were trained on.
-We ask what happens when the test format changes. We fine-tune a 3B-parameter language model on ASR transcripts
-from the Speak \& Improve Corpus 2025 (S\&I) and apply it, with no adaptation, to 45 learner recordings from the
-Chen (2022) English Speech Corpus, which carry IELTS Speaking bands from 5.0 to 8.0. The ranking transfers well:
-Spearman's $\rho$ is 0.80 (95\% CI 0.62--0.91, $n=45$), compared with 0.71 for single S\&I part responses in domain.
-Absolute agreement does not transfer cleanly. Predictions are compressed towards the middle of the scale, so weaker
-learners are over-scored by about 0.7--0.8 band and the top band is under-scored by about 1.1, and the size of the offset
-depends on how the S\&I scale is aligned with IELTS. The test set is small and the IELTS labels have unconfirmed provenance,
-so we treat the results as an initial estimate.
-To see why the ranking transfers, we compare it with a BERT baseline grader, split results by part and response length,
-and add audio-based and pause-based scores. The BERT baseline transfers much worse ($\rho=0.46$) and mostly tracks length.
-A frozen WavLM audio model helps in domain, where text plus audio beats text alone, but alone it does not transfer to IELTS
-($\rho=0.50$); pause and fluency features do ($\rho=0.74$). A small audio-and-fluency network trained from scratch on S\&I matches the LLM in domain
-($\rho=0.73$ vs 0.71) and, with the LLM score, improves on it ($0.75$); on IELTS it reaches 0.68 alone and 0.80 stacked, but it needed all 11{,}497 training responses to do so (0.36 with 2{,}907).
-No combination is distinguishable from the text scorer on 45 recordings.
-On two larger test sets the picture holds in part: on OpenEnded ($n=1000$) audio transfers better than text, and on ICNALE ($n=948$,
-levels from tests rather than speaking raters) all models rank learners only weakly ($\rho\approx0.38$), whatever the source of the level.
-A scorer trained only on open read-speech data ranks every set above chance ($\rho$ 0.32--0.54) but is worse than the S\&I-trained models
-everywhere, mostly because of the training labels rather than the speech encoder.
+We ask what happens when the test format changes. We train scorers on the Speak \& Improve Corpus 2025 (S\&I): a 3B-parameter
+language model fine-tuned on ASR transcripts, a WavLM audio model, fluency and pronunciation features, and stacks of them fitted on
+S\&I dev. We apply them with no adaptation to three other sets, under protocols frozen before scoring. On 45 IELTS-style learner
+recordings (Chen, 2022; bands 5.0--8.0) the text scorer ranks learners with Spearman's $\rho=0.80$ (95\% CI 0.62--0.91), against 0.71
+for single S\&I responses in domain, but its scores are compressed towards the middle: weak learners are over-scored by about 0.7--0.8
+band and the top band is under-scored by 1.1. A BERT baseline grader transfers much worse ($\rho=0.46$) and mostly tracks length; audio
+alone does not transfer to IELTS (0.50), pause and fluency features do (0.74), and no combination is distinguishable from text at $n=45$.
+On OpenEnded (1,000 responses rated for delivery) audio transfers better than text (0.68 vs 0.58), and pronunciation features add a small,
+reliable gain. On ICNALE (948 learners, levels from tests, voice-altered audio) every model ranks learners only weakly ($\rho\approx0.38$),
+and neither the label source nor a telephone channel explains it. A scorer trained only on open read-speech data ranks every set above
+chance ($\rho$ 0.32--0.54) but is worse than the S\&I-trained models everywhere, mostly because of its training labels. Ranking
+transfers across formats far better than absolute level, and how well depends on what the target test rates.
 \end{abstract}
 
 \section{Introduction}
@@ -50,7 +44,9 @@ We fix the whole analysis before scoring the target data (ASR settings, model, s
 written protocol), score the target set once, and report ranking and absolute agreement separately. Our contributions are:
 (i) a pre-specified zero-shot transfer test from S\&I to IELTS-style recordings; (ii) an estimate of rank agreement and
 absolute error, with the sensitivity of absolute error to the S\&I--IELTS scale alignment; (iii) an error analysis by IELTS
-band that shows regression to the mean and under-scoring at the top of the range.
+band that shows regression to the mean and under-scoring at the top of the range; (iv) an analysis of what the transferred
+ranking rests on (length, audio, fluency, pronunciation, a different grader); (v) two larger test sets with different constructs
+(OpenEnded, rated for delivery; ICNALE, test-derived levels) and an open-data scorer that can be released, as a reproducible lower bound.
 
 \section{Related Work}
 \paragraph{S\&I corpus and challenge.}
@@ -94,10 +90,18 @@ recordings last 3.3 hours in total (142--497\,s each, median 259\,s) and have ba
 never for training, calibration or model selection. Whether the bands are the speakers' official IELTS results or ratings
 of these recordings is not documented; we have asked the corpus author.
 
+\paragraph{Further test sets.}
+OpenEnded \cite{openended26}: the human-rated test split, 1,000 open responses from 250 Mandarin-L1 speakers, rated 1--5 for accuracy,
+fluency and prosody by three raters (target: mean of the three). ICNALE Spoken Monologue \cite{ishikawa23_icnale}: 948 Asian learners from
+ten regions, four 60\,s telephone-recorded monologues each, a CEFR-type level per speaker derived from tests; the distributed audio is
+voice-altered for anonymity. Both are used only as test sets; Section~\ref{sec:more} gives the details.
+
 \paragraph{How proficiency is operationalised.}
 S\&I scores are holistic CEFR-aligned grades given to one part at a time by one trained grader; the grades are not
 operational exam results. The Chen label is an IELTS Speaking band attached to one recording, whose provenance we could not
-confirm. The two quantities are related but not the same construct, and neither is a gold standard.
+confirm. The two quantities are related but not the same construct, and neither is a gold standard. OpenEnded rates delivery
+(accuracy, fluency, prosody) rather than overall proficiency, and ICNALE levels come from listening/reading or vocabulary tests, not
+from rating the recordings.
 
 \paragraph{Scale mapping.}
 To compare predictions with IELTS bands we first place S\&I scores on the Cambridge English Scale as $\mathrm{CES}=20s+80$
@@ -275,7 +279,33 @@ with $\rho=0.44$ (accuracy), 0.49 (fluency), 0.52 (prosody) and 0.49 (total) (ri
 trained on that corpus. This is an exploratory second-corpus check, not a pre-specified test, and the construct differs (read sentences,
 pronunciation-oriented labels), but it shows the audio representation carries proficiency information beyond one test format.
 
-\paragraph{Pronunciation features and a larger second test set.}
+\paragraph{A small jointly trained network transfers once it has enough data.}
+We also trained one small network from scratch on S\&I: learned weights over the WavLM layer statistics plus a fluency tower, fused by an MLP
+that outputs a distribution over the eight score levels. Its configuration was frozen before Chen was scored (a transcript-embedding tower was
+dropped on dev evidence: it memorised topics and fell from dev 0.59 to eval 0.45). Trained on 2,907 responses it matches the 3B LLM on S\&I eval
+($\rho=0.706$) but reaches only $\rho=0.36$ on Chen (stack 0.67), clearly worse than the LLM, contrary to what we expected. Post hoc diagnostics
+(removing the length features: 0.51; linear ridge on the same fluency features: 0.74; ridge on audio: 0.62; holding out one S\&I part at a time:
+network and ridge within about 0.03) did not explain it. Training on all 11,497 responses, announced before scoring Chen again, answered it:
+S\&I eval $\rho=0.732$ (better than the LLM by $+0.026$ [0.004, 0.050]; $+0.0007$ to $+0.053$ when test takers are resampled), Chen
+$\rho=0.679$ (comparable to the LLM, $-0.120$ [$-0.351$, $+0.102$]), and the stack with the LLM score 0.751 on S\&I (better, $+0.044$) and 0.797
+on Chen (comparable). So the first failure was mostly too little training data, and our pre-registered expectation that more data would not help was wrong.
+Dev Spearman rose steadily with data (2,907: 0.738; 5,821: 0.744; 8,730: 0.751; 11,497: 0.753). With 45 recordings Chen cannot tell the
+network from the LLM, and the network alone remains below the hand-built fluency stack there (0.82).
+
+\section{Further test sets}\label{sec:more}
+Chen is small and IELTS-only, so we added two larger test sets with different constructs, each under a protocol frozen before
+any feature was extracted, and pronunciation features. Stacks are the S\&I-dev-fitted ones throughout.
+Figure~\ref{fig:overview} summarises the main models on all four sets.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{transfer_overview.pdf}
+\caption{Spearman's $\rho$ with each set's label for the main models (95\% bootstrap CIs; S\&I eval: responses resampled for the text scorer,
+test takers otherwise; Chen: recordings; OpenEnded and ICNALE: speakers; ICNALE at speaker level). Audio is the WavLM-large head; S\&I
+models are applied without adaptation. Ranking transfers to Chen for text, to OpenEnded for audio, and to ICNALE for no model; the
+open-data model is lowest everywhere.}\label{fig:overview}
+\end{figure}
+
+\paragraph{Pronunciation features and OpenEnded.}
 Under a separate protocol frozen before any feature was extracted, we added a pronunciation tower: alignment-free goodness-of-pronunciation
 statistics from a frozen phone recogniser (wav2vec2 trained on eSpeak phones), mapped by heads trained on speechocean762 to accuracy, fluency,
 prosody and total scores (test Pearson 0.69--0.74). As a check that these statistics measure pronunciation, on the 3,599 hand-annotated L2-ARCTIC utterances \cite{zhao18_l2arctic} (24 speakers, six L1s) the mean GOP falls as the annotated phone error rate rises ($\rho=-0.32$ [$-0.43$, $-0.20$], speakers resampled; $-0.53$ across speaker means). The four outputs enter the same S\&I-dev ridge stack. On S\&I eval they add nothing
@@ -292,7 +322,7 @@ score on S\&I eval ($0.707\to0.729$, $+0.022$ [$+0.007$, $+0.037$], test takers 
 $+0.018$ [$+0.001$, $+0.035$]); the OpenEnded audio+fluency+pronunciation stack ($0.679\to0.691$) and all Chen comparisons
 (audio alone $0.50\to0.56$; text+audio+fluency $0.820\to0.729$) are not distinguishable.
 
-\paragraph{ICNALE: a third test set with test-based levels.}
+\paragraph{ICNALE: test-based levels.}
 Under a protocol frozen before any feature was extracted, we scored the ICNALE Spoken Monologue module \cite{ishikawa23_icnale}: 948 Asian
 learners (two speakers with conflicting level labels excluded), four 60\,s monologues each (two topics, two attempts), recorded over a
 telephone line. The label is a CEFR-type level per speaker (A2, B1\_1, B1\_2, B2+) derived from tests, not from speaking raters; the speaker score
@@ -310,19 +340,6 @@ To separate the channel, we passed S\&I eval audio through a simulated telephone
 are unaffected ($-0.002$ to $-0.007$, intervals include 0), only the pronunciation scores drop ($0.545\to0.489$, $-0.056$ [$-0.088$, $-0.025$]).
 The low ICNALE values therefore do not come from the telephone channel. After scoring, the corpus author confirmed that the distributed monologue audio was voice-altered (pitch and formants shifted to mask the speaker), so the audio and pronunciation scores judge a modified voice; the text scorer is affected only through ASR, and it is no better than the audio model, so voice alteration alone does not explain the weak ranking either.
 
-\paragraph{A small jointly trained network transfers once it has enough data.}
-We also trained one small network from scratch on S\&I: learned weights over the WavLM layer statistics plus a fluency tower, fused by an MLP
-that outputs a distribution over the eight score levels. Its configuration was frozen before Chen was scored (a transcript-embedding tower was
-dropped on dev evidence: it memorised topics and fell from dev 0.59 to eval 0.45). Trained on 2,907 responses it matches the 3B LLM on S\&I eval
-($\rho=0.706$) but reaches only $\rho=0.36$ on Chen (stack 0.67), clearly worse than the LLM, contrary to what we expected. Post hoc diagnostics
-(removing the length features: 0.51; linear ridge on the same fluency features: 0.74; ridge on audio: 0.62; holding out one S\&I part at a time:
-network and ridge within about 0.03) did not explain it. Training on all 11,497 responses, announced before scoring Chen again, answered it:
-S\&I eval $\rho=0.732$ (better than the LLM by $+0.026$ [0.004, 0.050]; $+0.0007$ to $+0.053$ when test takers are resampled), Chen
-$\rho=0.679$ (comparable to the LLM, $-0.120$ [$-0.351$, $+0.102$]), and the stack with the LLM score 0.751 on S\&I (better, $+0.044$) and 0.797
-on Chen (comparable). So the first failure was mostly too little training data, and our pre-registered expectation that more data would not help was wrong.
-Dev Spearman rose steadily with data (2,907: 0.738; 5,821: 0.744; 8,730: 0.751; 11,497: 0.753). With 45 recordings Chen cannot tell the
-network from the LLM, and the network alone remains below the hand-built fluency stack there (0.82).
-
 \paragraph{What open data buys.}
 A teammate trained a scorer on openly licensed data only (speechocean762 train, read speech, CC BY 4.0): the same WavLM-large statistics,
 fluency and pronunciation towers with a ridge stack, no S\&I data in training, selection or stacking. Its protocol, with the expectation
@@ -334,7 +351,9 @@ pronunciation and fluency add little. Unlike the S\&I-trained models, this model
 
 \begin{table}[t]
 \centering\small
-\caption{Open-data scorer vs the S\&I-trained text+audio+fluency stack (Spearman; paired bootstrap; units as in the main results).}\label{tab:open}
+\caption{Open-data scorer vs the S\&I-trained text+audio+fluency stack with WavLM-large audio (Spearman; paired bootstrap; units as in
+the main results). With WavLM-large the S\&I stack scores 0.73 on Chen, against 0.82 with base-plus in Table~\ref{tab:why}; the two are not
+distinguishable at $n=45$.}\label{tab:open}
 \begin{tabular}{lrrrl}
 \toprule
 Test set & $n$ & Open [95\% CI] & S\&I T+W+F & Difference \\
@@ -357,6 +376,12 @@ $k$ random Chen recordings and tested on the rest, 500 repeats; this uses Chen l
 less than we expected: for the LLM the RMSE stays at 0.78--0.79 for $k=0$ and $k=20$ (and is worse for $k=3$--5, 1.39 and 0.95), because a
 slope fitted on a handful of noisy recordings is itself unreliable; for the fused model it falls from 0.68 to 0.60 at $k=20$. So fixing
 the level needs more than a few dozen labelled recordings, or a better-anchored alignment, rather than a quick calibration.
+
+Across the three target sets, what transfers depends on what the target rates. Where the label is an overall speaking rating of the
+same kind of speech (Chen), the text scorer and fluency features carry the ranking; where raters judge delivery (OpenEnded), the audio
+model does and the text adds nothing; where the level comes from listening, reading or vocabulary tests and the audio is voice-altered
+(ICNALE), every model is weak. The open-data scorer shows that the S\&I advantage is mostly in the labels: with the same encoder, a head
+trained on read speech loses 0.15--0.25 in $\rho$ on spontaneous speech.
 
 \section{Limitations}\label{sec:lim}
 \begin{itemize}
@@ -399,7 +424,10 @@ features add a small, reliable gain, while the text scorer transfers less well (
 S\&I data were used under the corpus licence for non-commercial research. Training and scoring on ASR transcripts ran in
 private Kaggle notebooks; datasets were kept private and are deleted after use. No S\&I data, transcripts, per-utterance
 outputs or trained models are released. The audio analyses were run locally: S\&I audio and the features derived from it did not leave the
-machine and will be deleted after the study. Evaluation code will be made available. The Chen corpus is open data.
+machine and will be deleted after the study. Evaluation code will be made available. The Chen corpus and OpenEnded are open data.
+ICNALE was used under its terms of use (registered access, no redistribution): its ASR transcripts were scored in a private Kaggle
+notebook whose dataset was deleted after use, and only aggregate results are reported. The open-data scorer is trained on
+speechocean762 (CC BY 4.0) and can be released.
 
 \section*{Use of AI tools}
 AI assistants (Claude) were used to help write and debug code and to draft and edit text. All experiments were run by the
