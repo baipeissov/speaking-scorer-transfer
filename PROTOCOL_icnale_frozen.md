@@ -40,7 +40,7 @@ interviewer speech must not be analysed (so Spoken Dialogue is OUT of scope); ci
   wideband audio, so absolute feature values shift; channel differs by country. Expectation stated in advance: audio and GOP
   towers transfer worse here than on OpenEnded; the text tower is affected only through ASR errors. Pre-specified: main analysis on all
   948 learners; sensitivity without PAK_090-100; per-channel results descriptive. Audio, fluency and GOP features were all developed on wideband audio, so a channel effect is expected; reported
-  as a limitation, per-channel results descriptive. Speech morphing: not mentioned for SM on the site; Ishikawa asked [pending].
+  as a limitation, per-channel results descriptive. Speech morphing: not mentioned for SM on the site; Ishikawa asked; answer: voice-altered (see Open items).
 - Native speakers (ENS, 150) have no learner level: scored and reported descriptively only (mean prediction vs learner levels).
 - Blinding: predictions are produced from a recording list WITHOUT the level column. Levels are joined to the predictions only at the
   evaluation step, after all predictions for the run are written.
@@ -71,7 +71,9 @@ transcripts unchanged (shipped ASR). Reported: Spearman on clean vs telephone ev
 Purpose: separate channel loss from format transfer on ICNALE. No ICNALE choice depends on it.
 
 ## Open items
-- Speech morphing: Ishikawa asked; if any processing is confirmed, it goes to the Deviation log and Limitations.
+- Speech morphing: RESOLVED 2026-12-09. Prof. Ishikawa (email to Alem): the distributed SM audio files were voice-altered, pitch and
+  formant adjusted to mask the speaker; Spoken Dialogue audio was not changed. Recorded as a limitation (no change of analysis): W and
+  P measure a modified voice; T only through ASR. Learned after all ICNALE results were logged.
 - Audio must be obtained by Alemger directly from ICNALE (no redistribution between team members).
 
 ## Deviation log
