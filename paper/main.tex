@@ -308,7 +308,7 @@ The label source alone does not explain the weak transfer: learners with an exte
 (listening and reading) score, the level is essentially a TOEIC banding ($\rho=0.96$) and the headline model correlates $0.41$ with it.
 To separate the channel, we passed S\&I eval audio through a simulated telephone band (300--3400\,Hz): the audio model and the stacks
 are unaffected ($-0.002$ to $-0.007$, intervals include 0), only the pronunciation scores drop ($0.545\to0.489$, $-0.056$ [$-0.088$, $-0.025$]).
-The low ICNALE values therefore reflect the coarse, test-derived labels and the narrow level range more than the telephone channel.
+The low ICNALE values therefore do not come from the telephone channel. After scoring, the corpus author confirmed that the distributed monologue audio was voice-altered (pitch and formants shifted to mask the speaker), so the audio and pronunciation scores judge a modified voice; the text scorer is affected only through ASR, and it is no better than the audio model, so voice alteration alone does not explain the weak ranking either.
 
 \paragraph{A small jointly trained network transfers once it has enough data.}
 We also trained one small network from scratch on S\&I: learned weights over the WavLM layer statistics plus a fluency tower, fused by an MLP
@@ -360,6 +360,7 @@ the level needs more than a few dozen labelled recordings, or a better-anchored 
 
 \section{Limitations}\label{sec:lim}
 \begin{itemize}
+\item ICNALE monologue audio is voice-altered for anonymity (pitch and formant shifts; confirmed by the corpus author after scoring), and its levels come from tests rather than speaking raters.
 \item The S\&I eval intervals above resample responses; the 1,200 responses come from 300 test takers. Resampling test takers instead widens them slightly (text+audio vs.\ text: $+0.036$ [0.026, 0.047]; BERT vs.\ LLM: $-0.102$ [$-0.132$, $-0.071$]) and changes no claim.
 \item Only 45 recordings (3 of 48 learner sets were unavailable), with 3--6 per band at the top; confidence intervals are wide.
 \item The provenance of the Chen band labels is unconfirmed: the corpus site lists a band for each set, but we could not
