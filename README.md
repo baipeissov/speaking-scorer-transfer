@@ -84,6 +84,10 @@ None of the data is redistributed here. Get each corpus from its owner:
   with the corpus lead's agreement; this is disclosed in the paper.
 - Only the open model, trained solely on CC BY data (speechocean762), may be released, separately.
 
+## Licence
+
+The code in this repository is released under the MIT License (see `LICENSE`). The licence covers the code only. It does not cover any corpus, transcript, rating or model: each dataset keeps its own licence (see above).
+
 ## Citation
 
 If you use this work, please cite the paper (see the site above) and both S&I references: the dataset
