@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below, together with the S&I corpus (doi:10.17863/CAM.114333) and Knill et al., SLaTE 2025 (doi:10.21437/SLaTE.2025-34)."
+title: "Speaking-scorer transfer: code and pre-registered protocols"
+type: software
+authors:
+  - family-names: Baipeissov
+    given-names: Alemger
+    affiliation: "Nazarbayev Intellectual School, Almaty, Kazakhstan"
+license: MIT
+repository-code: "https://github.com/baipeissov/speaking-scorer-transfer"
+url: "https://baipeissov.github.io"
+version: "1.0.0"
+date-released: "2026-12-16"
+keywords:
+  - automated speaking assessment
+  - spoken language assessment
+  - L2 English
+  - transfer
+  - IELTS
+  - WavLM

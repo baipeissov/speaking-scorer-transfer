@@ -1,0 +1,15 @@
+{
+  "title": "Speaking-scorer transfer: code and pre-registered protocols",
+  "upload_type": "software",
+  "description": "Code and frozen analysis protocols for a study of whether a speaking-proficiency scorer trained on the Speak & Improve Corpus 2025 transfers zero-shot to other formats (IELTS-style speech, ICNALE, OpenEnded). Contains no corpus data, transcripts, per-response outputs or S&I-trained models. Paper: https://baipeissov.github.io",
+  "creators": [
+    {"name": "Baipeissov, Alemger", "affiliation": "Nazarbayev Intellectual School, Almaty, Kazakhstan"}
+  ],
+  "license": "MIT",
+  "keywords": ["automated speaking assessment", "spoken language assessment", "L2 English", "transfer", "IELTS", "WavLM"],
+  "related_identifiers": [
+    {"identifier": "10.17863/CAM.114333", "relation": "references", "scheme": "doi"},
+    {"identifier": "10.21437/SLaTE.2025-34", "relation": "references", "scheme": "doi"},
+    {"identifier": "https://baipeissov.github.io", "relation": "isDocumentedBy", "scheme": "url"}
+  ]
+}
