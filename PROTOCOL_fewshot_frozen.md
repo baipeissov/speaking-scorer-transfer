@@ -58,6 +58,14 @@ summary-level). Results are logged in the table below, then the paper is updated
 ## Results log
 | set | k* (B better) | notes |
 |---|---|---|
+| ICNALE (948) | none (k ≤ 400) | Z 0.39 at every k. B worse at k=10-50 (-0.11 to -0.06), comparable from 100; at k=400 B 0.391 vs Z 0.388 (+0.007 [-0.028, +0.030]). A same pattern. Expectation (better from 50-100) NOT met. |
+| OpenEnded (1000) | 200 | Z 0.68. B -0.03 at k=10 (comparable), +0.02 at 100 (comparable), +0.032 [+0.003, +0.047] at 200, +0.040 [+0.017, +0.055] at 400 (better). A same from 200. Expectation (100-200) met. |
+| Chen LOO (45) | descriptive | Z 0.70 (T+W+F+P stack), B leave-one-out 0.83. No claim (n=45). |
+
+Run 2026-12-16, `scripts/fewshot.py` (200 draws/k, seed 0). Reading: refitting the final weights on target labels does not
+help on ICNALE even with 400 labelled learners, so the weak ICNALE transfer is not a weighting/calibration problem. The
+frozen S&I features carry no more information about ICNALE levels than the zero-shot stack already uses. On OpenEnded a
+few hundred labels add a small, reliable gain (+0.03 to +0.04).
 
 ## Deviation log
 (none)
