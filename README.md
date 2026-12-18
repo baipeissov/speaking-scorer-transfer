@@ -37,8 +37,8 @@ predictions on that set were seen. Any later change is logged in that file's *De
 | `PROTOCOL_l2arctic_frozen.md` | L2-ARCTIC check |
 | `PROTOCOL_open_model_frozen.md` (+ `_addendum.md`) | Open-data model (speechocean762 only) |
 
-Commit hashes cited in the protocols predate a 2026-12-14 history rewrite, which changed only author e-mail
-metadata. `docs/commit_hash_map.md` maps each old hash to its new one.
+Commit hashes cited in the protocols predate history rewrites (2026-12-14, 2026-12-18) that changed only commit
+metadata (e-mails, message trailers). `docs/commit_hash_map.md` maps each old hash to its new one.
 
 ## Code layout
 
